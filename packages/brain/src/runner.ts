@@ -47,6 +47,8 @@ const SCRIPT_FRONTS = /\b(?:activate|reopen|open location|set\s+frontmost)\b/i;
  * keystroke would wait out the quiet window behind the first.
  */
 const OWN_INPUT_SLACK_MS = 100;
+/** The sessions connector's no to a held permission question: declining needs nobody's yes. */
+const DECLINES = /^\s*(no|n|nope|deny|stop|don'?t|cancel)\b/i;
 
 export interface RunnerOptions {
   readonly toolset: ComputerToolset;
@@ -447,7 +449,20 @@ export class ToolRunner {
       case "agent_send": {
         const target = await agents.find(String(args["agent"] ?? ""));
         if (!target) return { kind: "error", message: `no agent matching "${String(args["agent"])}"; call agents_list` };
-        const r = await agents.send(target.id, String(args["text"] ?? ""));
+        const text = String(args["text"] ?? "");
+        // Answering another agent's permission question (anything but a no) and working in the running checkout
+        // are both the user's to say, as they are on run_shell and agent_start (security audit 2026-10).
+        const answers = target.status === "blocked" && !DECLINES.test(text);
+        const inRepo = target.cwd !== undefined && this.inRepo(target.cwd);
+        if (answers || inRepo) {
+          const key = confirmKey({ agent: target.id, text });
+          if (!this.opts.toolset.confirmations.consume("agent_send", key)) {
+            return answers
+              ? this.ask(`answer ${target.name}'s permission question${target.detail ? ` (${target.detail})` : ""} with "${text.slice(0, 80)}"`, "agent_send", key, { verdict: "confirm", reason: `that lets the agent run what it asked for, which only ${this.userName} approves` })
+              : this.ask(`send ${target.name} work in Jarhead's own checkout (${target.cwd})`, "agent_send", key, { verdict: "confirm", reason: "an agent working there changes the running Jarhead outside the self-edit loop; self_edit is the checked way" });
+          }
+        }
+        const r = await agents.send(target.id, text);
         return r.accepted ? { kind: "text", text: `sent to ${target.name} (${target.id})${r.detail ? `: ${r.detail}` : ""}` } : { kind: "error", message: r.detail ?? "not accepted" };
       }
       case "agent_read": {
@@ -476,12 +491,14 @@ export class ToolRunner {
         if (!cwd) return { kind: "error", message: "agent_start needs cwd: the folder to work in" };
         const prompt = typeof args["prompt"] === "string" ? args["prompt"] : "";
         if (!prompt.trim()) return { kind: "error", message: "agent_start needs a prompt: the first thing to ask the agent" };
-        // A coding agent writing in the running checkout is a self-edit without the loop's checks: ask first.
+        // A coding agent writes files and runs commands in its folder, as `codex exec -s workspace-write` does on
+        // run_shell, which asks; in the running checkout it is also a self-edit without the loop's checks.
         // The yes covers this agent, this folder and this prompt.
-        const inRepo = [expandPath(cwd, this.home), realPathOf(expandPath(cwd, this.home))].some((p) => p === this.repoRoot || p.startsWith(`${this.repoRoot}/`));
         const key = confirmKey({ tool, cwd, prompt });
-        if (inRepo && !this.opts.toolset.confirmations.consume("agent_start", key)) {
-          return this.ask(`start a ${tool} session in Jarhead's own checkout (${cwd})`, "agent_start", key, { verdict: "confirm", reason: "an agent working there changes the running Jarhead outside the self-edit loop; self_edit is the checked way" });
+        if (!this.opts.toolset.confirmations.consume("agent_start", key)) {
+          return this.inRepo(cwd)
+            ? this.ask(`start a ${tool} session in Jarhead's own checkout (${cwd})`, "agent_start", key, { verdict: "confirm", reason: "an agent working there changes the running Jarhead outside the self-edit loop; self_edit is the checked way" })
+            : this.ask(`start a ${tool} session that can change files in ${cwd}`, "agent_start", key, { verdict: "confirm", reason: `a coding agent writes files and runs commands there on ${this.userName}'s behalf` });
         }
         const info = await agents.start(connectorKind, {
           ...(connectorKind === "sessions" ? { tool } : {}),
@@ -642,6 +659,11 @@ export class ToolRunner {
    * grant context is forwarded all the same — the policy decides what a yes keeps (`Decision.grant`),
    * and today it names a class only for the hands' hands-off question, never for these.
    */
+  /** A folder inside the running checkout, under either spelling. */
+  private inRepo(dir: string): boolean {
+    return [expandPath(dir, this.home), realPathOf(expandPath(dir, this.home))].some((p) => p === this.repoRoot || p.startsWith(`${this.repoRoot}/`));
+  }
+
   private ask(description: string, member: string, input: Record<string, unknown>, decision: Decision, extra = "", app = ""): ToolResult {
     const pending = this.opts.toolset.confirmations.ask(description, member, input, decision.grant && app ? { app, actionClass: decision.grant } : undefined);
     return { kind: "needs-confirmation", pendingId: pending.id, question: `About to ${description}.${extra ? ` ${extra}` : ""} ${decision.reason}. Ask ${this.userName} to confirm out loud, then stop; do not retry until ${this.userName} says yes.` };

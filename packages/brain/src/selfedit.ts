@@ -63,6 +63,8 @@ export interface SelfEditRecord {
   readonly files: readonly string[];
   readonly diffStat: string;
   readonly head?: string | undefined;
+  /** The full commit the checks, the rails and the apply question describe; apply refuses any other. */
+  readonly checkedHead?: string | undefined;
   readonly checks: readonly SelfEditCheck[];
   /** undefined until the checks ran (or when there was nothing to check). */
   readonly green?: boolean | undefined;
@@ -169,7 +171,14 @@ const CORE_ORDINARY = new Set(["packages/core/src/env.ts", "packages/core/src/id
 
 export const RAILS: readonly Rail[] = [
   { name: "the policy (packages/core/src/policy.ts)", file: /^packages\/core\/src\/policy\.ts$/, keywords: ["policy", "never list", "never-list", "destructive"] },
-  { name: "the core exports (packages/core/src/index.ts, or a new module next to the policy)", file: /^packages\/core\/src\/(index\.ts|(?!__tests__\/)[^/]+\.ts)$/, keywords: ["policy", "core exports", "core index", "index.ts", "core module"] },
+  // A module in a folder under core/src is as close to the policy as one beside it (security audit 2026-10).
+  { name: "the core exports (packages/core/src/index.ts, or a new module next to the policy)", file: /^packages\/core\/src\/(index\.ts|(?!(?:[^/]+\/)*__tests__\/).+\.ts)$/, keywords: ["policy", "core exports", "core index", "index.ts", "core module"] },
+  // Which file a package name loads, and the fence every check runs inside: a change here re-points what the rails execute.
+  { name: "module resolution and the test fence (package.json, tsconfig.json, pnpm-workspace.yaml, scripts/test-preload.mjs)", file: /^(package\.json|packages\/[^/]+\/package\.json|tsconfig\.json|packages\/[^/]+\/tsconfig\.json|pnpm-workspace\.yaml|scripts\/test-preload\.mjs)$/, keywords: ["package.json", "tsconfig", "tsconfig.json", "exports", "workspace", "pnpm-workspace.yaml", "test preload", "test-preload.mjs"] },
+  // AGENTS.md has named these two whole-file rails since 2026-09-14; the list here had not caught up.
+  { name: "the automations executor (packages/engine/src/automations/executor.ts)", file: /^packages\/engine\/src\/automations\/executor\.ts$/, keywords: ["executor", "automations executor", "executor.ts", "unattended"] },
+  { name: "the notification buttons (apps/mac/Sources/Jarhead/System/Notifications.swift)", file: /^apps\/mac\/Sources\/Jarhead\/System\/Notifications\.swift$/, keywords: ["notifications", "notification buttons", "notifications.swift"] },
+  { name: "the coding agents' permission gate (packages/agents/src/claude-code/connector.ts)", file: /^packages\/agents\/src\/claude-code\/connector\.ts$/, keywords: ["agent permissions", "permission gate", "canusetool", "defaultcanusetool", "connector.ts"] },
   { name: "the brain's standing orders (brainSystemPrompt in brain.ts)", file: /^packages\/brain\/src\/brain\.ts$/, keywords: ["system prompt", "standing orders", "brain prompt", "brainsystemprompt", "prompt", "brain.ts"] },
   { name: "the voice instructions (packages/live/src/instructions.ts)", file: /^packages\/live\/src\/instructions\.ts$/, keywords: ["instructions", "voice prompt", "live prompt", "personality", "capabilities"] },
   { name: "the confirmation handshake (ConfirmationState / YES_PATTERN)", file: /^packages\/hands\/src\/toolset\.ts$/, hunk: /ConfirmationState|YES_PATTERN|sameTarget|\.consume\(|\.arm\(|confirmations|verdict|refuse|needs-confirmation|policy|gate\(/, keywords: ["confirmation", "handshake", "yes pattern", "yes_pattern", "confirmationstate", "toolset.ts"] },
@@ -402,6 +411,11 @@ export class SelfEditManager {
     return this.git(["diff", "main...HEAD", "--", file], { cwd: rec.dir });
   }
 
+  /** The worktree's commit, in full. */
+  private async worktreeHead(rec: Pick<SelfEditRecord, "dir">): Promise<string> {
+    return (await this.git(["rev-parse", "HEAD"], { cwd: rec.dir })).trim();
+  }
+
   /** Uncommitted work in the worktree (what the agent or the brain left there); node_modules does not count. */
   private async worktreeDirty(rec: Pick<SelfEditRecord, "dir">): Promise<boolean> {
     const lines = (await this.git(["status", "--porcelain"], { cwd: rec.dir })).split("\n").filter((l) => l.trim() && !/(^|\/)node_modules(\/|$)/.test(l.slice(3)));
@@ -459,9 +473,10 @@ export class SelfEditManager {
     await this.commitAll(rec);
     const files = await this.changedFiles(rec);
     const stat = files.length ? await this.diffStat(rec) : "";
-    const head = files.length ? (await this.git(["rev-parse", "--short", "HEAD"], { cwd: rec.dir })).trim() : undefined;
+    const checkedHead = files.length ? (await this.git(["rev-parse", "HEAD"], { cwd: rec.dir })).trim() : undefined;
+    const head = checkedHead?.slice(0, 7);
     if (files.length === 0) {
-      rec = this.save({ ...rec, files, diffStat: stat, head, checks: [], green: undefined, rails: [], status: "checked", updatedAt: this.now() });
+      rec = this.save({ ...rec, files, diffStat: stat, head, checkedHead, checks: [], green: undefined, rails: [], status: "checked", updatedAt: this.now() });
       return { record: rec, summary: `Self-edit ${id} made no changes${rec.agentSummary ? `: ${rec.agentSummary.slice(0, 300)}` : "."} Nothing to apply; self_discard ${id} removes the worktree.` };
     }
     const diffs = new Map<string, string>();
@@ -490,7 +505,7 @@ export class SelfEditManager {
         break; // a failed install makes typecheck meaningless; a failed typecheck makes tests noise
       }
     }
-    rec = this.save({ ...rec, files, diffStat: stat, head, checks, green, rails, status: "checked", updatedAt: this.now() });
+    rec = this.save({ ...rec, files, diffStat: stat, head, checkedHead, checks, green, rails, status: "checked", updatedAt: this.now() });
     return { record: rec, summary: this.summary(rec) };
   }
 
@@ -727,6 +742,8 @@ export class SelfEditManager {
     if (rec.status !== "checked") return `self-edit ${rec.id} has not been checked yet; call self_check ${rec.id} first`;
     if (await this.worktreeDirty(rec)) return `the worktree of ${rec.id} changed since its checks ran; call self_check ${rec.id} first so the summary and the checks describe what would be applied`;
     if (rec.files.length === 0) return `self-edit ${rec.id} made no changes; nothing to apply`;
+    // The checks, the rails and the question all describe one commit; a commit added after them is a different change.
+    if (!rec.checkedHead || (await this.worktreeHead(rec)) !== rec.checkedHead) return `the worktree of ${rec.id} has commits its checks did not see; call self_check ${rec.id} first so the summary and the checks describe what would be applied`;
     if (rec.green !== true && !saysApplyAnyway(request)) {
       const bad = rec.checks.find((c) => !c.ok);
       return `the checks were red (${bad ? `${bad.name}: ${bad.firstFailure ?? bad.skipped ?? "failed"}` : "not run"}); ${this.userName} has to say to apply it anyway`;
@@ -750,13 +767,15 @@ export class SelfEditManager {
     const dirty = await this.repoNotClean();
     if (dirty) throw new Error(`cannot apply: ${dirty}`);
     await this.commitAll(rec);
+    // What merges is the commit that was checked and asked about, never whatever the branch holds by now.
+    if (!rec.checkedHead || (await this.worktreeHead(rec)) !== rec.checkedHead) throw new Error(`cannot apply: the worktree of ${id} has commits its checks did not see; call self_check ${id} first`);
     const before = (await this.git(["rev-parse", "HEAD"])).trim();
     progress(`Merging ${rec.branch} into main.`);
     try {
-      await this.git(["merge", "--ff-only", rec.branch], { signal: opts.signal });
+      await this.git(["merge", "--ff-only", rec.checkedHead], { signal: opts.signal });
     } catch (ff) {
       try {
-        await this.git(["merge", "--no-ff", "--no-edit", "-m", `merge self-edit ${id}`, rec.branch], { signal: opts.signal });
+        await this.git(["merge", "--no-ff", "--no-edit", "-m", `merge self-edit ${id}`, rec.checkedHead], { signal: opts.signal });
       } catch (e) {
         await this.git(["merge", "--abort"]).catch(() => undefined);
         throw new Error(`could not merge ${rec.branch} into main: ${(e as Error).message} (fast-forward failed: ${(ff as Error).message})`);

@@ -485,13 +485,16 @@ export class MemoryBridge {
    * changed it (a key read aloud never reaches the embeddings endpoint either).
    * Resolves to the toast, if any.
    */
-  async onHeard(item: TranscriptItem, sessionId?: string): Promise<string | undefined> {
+  async onHeard(item: TranscriptItem, sessionId?: string, addressed = true): Promise<string | undefined> {
     if (item.speaker !== "kevin" || !this.opts.enabled()) return undefined;
     const service = this.service;
     if (!service) return undefined;
     const text = item.text.trim();
     if (!text) return undefined;
     const plain = normalizeUtterance(text);
+    // A reflex is a command: the room's lines (a TV, a call, someone else) never run one, as they never delegate
+    // (security audit 2026-10). `addressed` is the room-talk gate's verdict on the line.
+    if (!addressed && (FORGET_PLAIN.test(plain) || REMEMBER_PLAIN.test(plain))) return undefined;
     if (FORGET_PLAIN.test(plain)) {
       const n = service.forgetRecent(FORGET_RECENT_MS, sessionId);
       log.info(`forget that: ${n} item(s) tombstoned`);

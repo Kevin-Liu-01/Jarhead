@@ -1114,7 +1114,7 @@ export class Engine extends EventEmitter<EngineEvents> {
         // The main thread's pane: every utterance as it settles (typed lines included).
         this.mainLog.append({ kind: "utterance", item });
         // Kevin's final line: the spoken memory reflexes ("remember that …", "forget that") answer with a toast; every other line is pre-embedded for the delegation that may follow.
-        void this.memory.onHeard(item, this.live?.session?.id).then((toast) => {
+        void this.memory.onHeard(item, this.live?.session?.id, this.attention.addressed(item)).then((toast) => {
           if (toast) this.toast(toast, "info");
         });
       }

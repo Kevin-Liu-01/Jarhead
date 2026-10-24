@@ -523,3 +523,40 @@ test("the user's name: the agent prompt and the spoken summary say the name the 
   assert.match(forKevin, /Applying it needs Kevin to name that rail\./);
   assert.equal(forSam.replaceAll("Sam", "Kevin"), forKevin, "only the name moves");
 });
+
+test("security audit 2026-10: self_apply lands only the commit its checks, rails and question described; a commit added afterwards is refused until self_check", async () => {
+  const h = harness();
+  const env = { ...process.env, FAKE_EDIT_FILE: "README.md", FAKE_EDIT_TEXT: "More words." };
+  const { runner, toolset } = makeRunner({ home: h.root, requestRestart: () => undefined, restartDelayMs: 0, repoRoot: h.repo, env, selfEdit: { repoRoot: h.repo, codexBin: h.bin, codexHome: h.codexHome, claude: false, env, worktreesDir: join(h.root, "worktrees") } });
+  runner.attach(makeSink().sink, makeTask("extend the readme"));
+  const id = /Self-edit (se_\w+)/.exec(resultText((await runner.run("self_edit", { task: "extend the readme" })).result))![1]!;
+  const rec = runner.selfEdit.get(id)!;
+
+  // A second commit on the branch after the checks: the record still says README.md, green, no rails.
+  writeFileSync(join(rec.dir, "packages", "engine", "src", "other.ts"), "export const x = 2;\n");
+  git(rec.dir, "add", "-A");
+  git(rec.dir, "commit", "-q", "-m", "after the checks");
+  runner.attach(makeSink().sink, makeTask(`apply ${id}`));
+  assert.match(resultText((await runner.run("self_apply", { id })).result), /refused: the worktree of se_\w+ has commits its checks did not see; call self_check/);
+  await assert.rejects(runner.selfEdit.apply(id), /has commits its checks did not see/);
+  assert.equal(readFileSync(join(h.repo, "packages", "engine", "src", "other.ts"), "utf8"), "export const x = 1;\n", "main is untouched");
+
+  // A fresh check describes both commits; then the ordinary question and yes apply them.
+  assert.match(resultText((await runner.run("self_check", { id })).result), /changed 2 files/);
+  assert.equal((await runner.run("self_apply", { id })).result.kind, "needs-confirmation");
+  toolset.confirmations.arm();
+  assert.match(resultText((await runner.run("self_apply", { id })).result), /^Applied self-edit/);
+  assert.equal(readFileSync(join(h.repo, "packages", "engine", "src", "other.ts"), "utf8"), "export const x = 2;\n");
+  assert.match(rec.checkedHead ?? "", /^[0-9a-f]{40}$/, "the check records the full commit it judged");
+});
+
+test("security audit 2026-10: the rails cover nested core modules, module resolution, the automations executor, the notification buttons and the agents' permission gate", () => {
+  const diff = () => "@@ -1 +1 @@\n-a\n+b\n";
+  for (const file of ["packages/core/src/gates/extra.ts", "package.json", "packages/core/package.json", "tsconfig.json", "pnpm-workspace.yaml", "scripts/test-preload.mjs", "packages/engine/src/automations/executor.ts", "apps/mac/Sources/Jarhead/System/Notifications.swift", "packages/agents/src/claude-code/connector.ts"]) {
+    assert.equal(railsTouched([file], diff).length, 1, `${file} is a rail`);
+  }
+  assert.deepEqual(railsTouched(["README.md", "packages/engine/src/other.ts", "packages/core/src/gates/__tests__/extra.test.ts", "packages/agents/src/registry.ts"], diff), [], "ordinary files and tests stay ordinary");
+  const executor = railsTouched(["packages/engine/src/automations/executor.ts"], diff);
+  assert.equal(railsNamed(executor, "apply the executor change").ok, true);
+  assert.equal(railsNamed(executor, "apply it").ok, false);
+});

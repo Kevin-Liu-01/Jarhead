@@ -634,3 +634,77 @@ test("RAIL-13: Jarhead's own scripted keystroke is not Kevin's: the next one run
   const third = await runner.run("run_shell", { command: KEYSTROKE_BY_SHELL });
   assert.match(resultText(third.result), /^error: busy: Kevin used the keyboard\/mouse 50 ms ago/);
 });
+
+// ------------------------------------------------- security audit 2026-10 (agent tools)
+
+test("security audit 2026-10: agent_start asks in any folder, and the yes covers that tool, folder and prompt", async () => {
+  const home = fakeHome();
+  const repo = mkdtempSync(join(tmpdir(), "jh-gates-repo-"));
+  const elsewhere = mkdtempSync(join(tmpdir(), "jh-gates-project-"));
+  const started: StartOptions[] = [];
+  const starter: AgentConnector = {
+    kind: "sessions",
+    health: async () => ({ kind: "sessions", ok: true, detail: "ok" }),
+    list: async () => [],
+    send: async () => ({ accepted: true }),
+    read: async () => "",
+    start: async (opts) => {
+      started.push(opts);
+      return { id: "sessions:codex:t2", kind: "sessions", name: "t2", status: "working", ...(opts.cwd ? { cwd: opts.cwd } : {}), updatedAt: 0 };
+    },
+  };
+  const { runner, toolset } = makeRunner({ home, repoRoot: repo, agents: new AgentRegistry([starter], 0) });
+  runner.attach(makeSink().sink, makeTask("have codex fix the typo in my project"));
+  const ok = { tool: "codex", cwd: elsewhere, prompt: "fix the typo in README.md" };
+  const asked = await runner.run("agent_start", ok);
+  assert.equal(asked.result.kind, "needs-confirmation", resultText(asked.result));
+  assert.match(resultText(asked.result), /start a codex session that can change files in/);
+  assert.equal(started.length, 0, "nothing starts before the yes");
+  toolset.confirmations.arm();
+  const other = await runner.run("agent_start", { ...ok, prompt: "something else entirely" });
+  assert.equal(other.result.kind, "needs-confirmation", "the yes was for the README fix");
+  await runner.run("agent_start", ok);
+  toolset.confirmations.arm();
+  const same = await runner.run("agent_start", ok);
+  assert.equal(same.result.kind, "text", resultText(same.result));
+  assert.deepEqual(started.map((s) => s.prompt), [ok.prompt]);
+});
+
+test("security audit 2026-10: agent_send answers a blocked agent's permission question only on the user's yes; a no, and ordinary sends elsewhere, go straight through", async () => {
+  const home = fakeHome();
+  const repo = mkdtempSync(join(tmpdir(), "jh-gates-repo-"));
+  const elsewhere = mkdtempSync(join(tmpdir(), "jh-gates-project-"));
+  const sent: string[] = [];
+  const connector: AgentConnector = {
+    kind: "sessions",
+    health: async () => ({ kind: "sessions", ok: true, detail: "ok" }),
+    list: async () => [
+      { id: "sessions:claude:blocked1", kind: "sessions", name: "reviewer", status: "blocked", detail: "waiting for a yes or no before Bash", cwd: elsewhere, updatedAt: 0 },
+      { id: "sessions:claude:idle1", kind: "sessions", name: "writer", status: "idle", cwd: elsewhere, updatedAt: 0 },
+      { id: "sessions:codex:home1", kind: "sessions", name: "jarhead-thread", status: "idle", cwd: repo, updatedAt: 0 },
+    ],
+    send: async (id, text) => {
+      sent.push(`${id} ${text}`);
+      return { accepted: true };
+    },
+    read: async () => "",
+    start: async () => {
+      throw new Error("not here");
+    },
+  };
+  const { runner, toolset } = makeRunner({ home, repoRoot: repo, agents: new AgentRegistry([connector], 0) });
+  runner.attach(makeSink().sink, makeTask("check on the reviewer"));
+
+  const yes = await runner.run("agent_send", { agent: "sessions:claude:blocked1", text: "yes" });
+  assert.equal(yes.result.kind, "needs-confirmation", resultText(yes.result));
+  assert.match(resultText(yes.result), /answer reviewer's permission question/);
+  assert.deepEqual(sent, [], "nothing reaches the agent before the yes");
+  toolset.confirmations.arm();
+  assert.equal((await runner.run("agent_send", { agent: "sessions:claude:blocked1", text: "yes" })).result.kind, "text");
+
+  assert.equal((await runner.run("agent_send", { agent: "sessions:claude:blocked1", text: "no" })).result.kind, "text", "declining needs nobody's yes");
+  assert.equal((await runner.run("agent_send", { agent: "sessions:claude:idle1", text: "please add a test" })).result.kind, "text", "an ordinary send to an idle agent outside the checkout runs");
+  const home1 = await runner.run("agent_send", { agent: "sessions:codex:home1", text: "tidy the README" });
+  assert.equal(home1.result.kind, "needs-confirmation", "an agent working in Jarhead's own checkout asks, as agent_start does");
+  assert.deepEqual(sent, ["sessions:claude:blocked1 yes", "sessions:claude:blocked1 no", "sessions:claude:idle1 please add a test"]);
+});
