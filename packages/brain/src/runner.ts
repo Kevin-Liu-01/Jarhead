@@ -950,7 +950,8 @@ export class ToolRunner {
 
   private async selfApply(id: string, progress: (line: string) => void): Promise<ToolResult> {
     if (!id) return { kind: "error", message: "self_apply needs an id" };
-    const rec = this.selfEdit.get(id);
+    // The question and the guard both read what this Jarhead's own check judged, not the record file.
+    const rec = this.selfEdit.forApply(id);
     if (!rec) return { kind: "error", message: `no self-edit ${id}; call self_status` };
     const blocker = await this.selfEdit.applyBlocker(rec, this.request);
     if (blocker) return { kind: "error", message: `refused: ${blocker}` };

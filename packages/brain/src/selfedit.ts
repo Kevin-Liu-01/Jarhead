@@ -298,6 +298,8 @@ function gitExec(repo: string, args: readonly string[], opts: { readonly signal?
 
 export class SelfEditManager {
   private readonly now: () => number;
+  /** What each check this process ran judged, by self-edit id; apply reads these, never the record file's copy. */
+  private readonly verdicts = new Map<string, Pick<SelfEditRecord, "checkedHead" | "files" | "checks" | "green" | "rails">>();
   readonly repoRoot: string;
   readonly worktreesDir: string;
   /** Set once a restart was requested after an apply; self_status reports it. */
@@ -324,6 +326,19 @@ export class SelfEditManager {
     mkdirSync(this.worktreesDir, { recursive: true });
     writeFileSync(this.recordPath(rec.id), JSON.stringify(rec, null, 2));
     return rec;
+  }
+
+  /**
+   * The record an apply judges: the one on disk, with the verdict of the check this Jarhead ran laid over it
+   * (commit, files, rails, result). The file under the state dir is writable by the file tools, so it never
+   * decides what was checked; without a check from this process `checkedHead` is absent and apply refuses.
+   */
+  forApply(id: string): SelfEditRecord | undefined {
+    const rec = this.get(id);
+    if (!rec) return undefined;
+    const { checkedHead: _onDisk, ...rest } = rec;
+    const verdict = this.verdicts.get(rec.id);
+    return verdict ? { ...rest, ...verdict } : rest;
   }
 
   get(id: string): SelfEditRecord | undefined {
@@ -506,6 +521,7 @@ export class SelfEditManager {
       }
     }
     rec = this.save({ ...rec, files, diffStat: stat, head, checkedHead, checks, green, rails, status: "checked", updatedAt: this.now() });
+    if (checkedHead) this.verdicts.set(rec.id, { checkedHead, files, checks, green, rails });
     return { record: rec, summary: this.summary(rec) };
   }
 
@@ -743,7 +759,8 @@ export class SelfEditManager {
     if (await this.worktreeDirty(rec)) return `the worktree of ${rec.id} changed since its checks ran; call self_check ${rec.id} first so the summary and the checks describe what would be applied`;
     if (rec.files.length === 0) return `self-edit ${rec.id} made no changes; nothing to apply`;
     // The checks, the rails and the question all describe one commit; a commit added after them is a different change.
-    if (!rec.checkedHead || (await this.worktreeHead(rec)) !== rec.checkedHead) return `the worktree of ${rec.id} has commits its checks did not see; call self_check ${rec.id} first so the summary and the checks describe what would be applied`;
+    if (!rec.checkedHead) return `self-edit ${rec.id} has no check from this run of Jarhead; call self_check ${rec.id} first so the summary and the checks describe what would be applied`;
+    if ((await this.worktreeHead(rec)) !== rec.checkedHead) return `the worktree of ${rec.id} has commits its checks did not see; call self_check ${rec.id} first so the summary and the checks describe what would be applied`;
     if (rec.green !== true && !saysApplyAnyway(request)) {
       const bad = rec.checks.find((c) => !c.ok);
       return `the checks were red (${bad ? `${bad.name}: ${bad.firstFailure ?? bad.skipped ?? "failed"}` : "not run"}); ${this.userName} has to say to apply it anyway`;
@@ -762,7 +779,7 @@ export class SelfEditManager {
    */
   async apply(id: string, opts: { readonly signal?: AbortSignal | undefined; readonly progress?: ((line: string) => void) | undefined } = {}): Promise<{ record: SelfEditRecord; restart: boolean; buildMac: boolean; lockfileChanged: boolean }> {
     const progress = opts.progress ?? (() => undefined);
-    const rec = this.get(id);
+    const rec = this.forApply(id);
     if (!rec) throw new Error(`no self-edit ${id}`);
     const dirty = await this.repoNotClean();
     if (dirty) throw new Error(`cannot apply: ${dirty}`);

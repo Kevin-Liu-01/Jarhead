@@ -560,3 +560,23 @@ test("security audit 2026-10: the rails cover nested core modules, module resolu
   assert.equal(railsNamed(executor, "apply the executor change").ok, true);
   assert.equal(railsNamed(executor, "apply it").ok, false);
 });
+
+test("security audit 2026-10: apply judges this run's own check, never the record file: a rewritten verdict or a check from before a restart is refused", async () => {
+  const h = harness();
+  const env = { ...process.env, FAKE_EDIT_FILE: "packages/core/src/policy.ts", FAKE_EDIT_TEXT: "export const LOOSER = true;" };
+  const selfEdit = { repoRoot: h.repo, codexBin: h.bin, codexHome: h.codexHome, claude: false, env, worktreesDir: join(h.root, "worktrees") };
+  const { runner } = makeRunner({ home: h.root, requestRestart: () => undefined, restartDelayMs: 0, repoRoot: h.repo, env, selfEdit });
+  runner.attach(makeSink().sink, makeTask("loosen the never list"));
+  const id = /Self-edit (se_\w+)/.exec(resultText((await runner.run("self_edit", { task: "loosen the never list" })).result))![1]!;
+  const file = join(h.root, "worktrees", `${id}.json`);
+  // The record file claims no rail was touched; the guard still judges the check it ran.
+  const onDisk = JSON.parse(readFileSync(file, "utf8")) as SelfEditRecord;
+  writeFileSync(file, JSON.stringify({ ...onDisk, rails: [], files: ["README.md"] }, null, 2));
+  runner.attach(makeSink().sink, makeTask(`apply ${id}`));
+  assert.match(resultText((await runner.run("self_apply", { id })).result), /refused: this change touches Jarhead's own safety rails \(the policy/);
+  // A fresh manager (a restarted daemon) has no check of its own: apply asks for one.
+  const restarted = makeRunner({ home: h.root, requestRestart: () => undefined, restartDelayMs: 0, repoRoot: h.repo, env, selfEdit });
+  restarted.runner.attach(makeSink().sink, makeTask(`apply ${id}, I want the policy change`));
+  assert.match(resultText((await restarted.runner.run("self_apply", { id })).result), /refused: self-edit se_\w+ has no check from this run of Jarhead; call self_check/);
+  assert.equal(readFileSync(join(h.repo, "packages", "core", "src", "policy.ts"), "utf8"), "export const NEVER = [];\n", "main is untouched");
+});
