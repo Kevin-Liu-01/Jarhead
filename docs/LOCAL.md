@@ -120,9 +120,9 @@ process, so the picker has one entry.
 | `qwen3 is ambiguous here: qwen3:8b, qwen3:32b — pick one` | pick the full tag |
 | `qwen3.5:cloud runs on ollama.com, not this Mac; pick a local tag` | a local tag |
 | `gemma3:27b cannot call tools; pick a model with the tools badge (pnpm jarhead models)` | a model with tools |
-| `Local brain: qwen3.5:4b's window is 8k tokens; Jarhead's tools alone are ~11k. Pick a larger model.` | informational; a larger model |
-| `Local brain on 10.0.0.5:11434: leaves this Mac for your network` | informational; you pinned a LAN root |
-| `Local brain unavailable (…); using the OpenAI backend instead, so until it is back the brain's work goes to OpenAI too. Memory stays local.` | the loud fallback; fix the server and it heals within 60 s |
+| `Local brain: qwen3.5:4b's window is 8k tokens, but Jarhead's tools need ~11k. Pick a larger model.` | informational; a larger model |
+| `Local brain on 10.0.0.5:11434: Your words leave this Mac.` | informational; you pinned a LAN root |
+| `Local brain unavailable: <reason>. Until it is back, the brain's work goes to OpenAI, and memory stays on this Mac.` | the loud fallback; fix the server and it heals within 60 s |
 | `the local model went quiet for 60 s` | spoken by the delegator; the server stalled, so check `~/.ollama/logs/server.log` |
 | `the request did not fit qwen3.5:27b's 65536 context; say it in fewer steps` | spoken by the delegator; a smaller ask, or a model with a larger trained window |
 

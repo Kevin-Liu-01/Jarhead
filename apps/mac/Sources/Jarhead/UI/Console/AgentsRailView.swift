@@ -58,7 +58,7 @@ enum AgentsRailWords {
     static let restore = "Restore"
     static let unhide = "Unhide"
     static let hide = "Hide"
-    static let revealTrash = "Reveal the trash in Finder"
+    static let revealTrash = "Reveal the Trash in Finder"
     static let revealHelp = "Reveal in Finder"
     /// The row ids `ConsoleListKeys` walks and the disclosures' fold ids.
     static let nowId = "now"
@@ -97,8 +97,8 @@ enum AgentsRailWords {
     static let cwd = "cwd"
     static let nothingHeard = "Nothing heard"
     /// The Threads head's tip and the rename field's — ≤ 60 characters, no "you", no "Kevin".
-    static let threadsHelp = "Threads asking first, then busy, then finished (5 min kept)"
-    static let renameHelp = "Return keeps the name; Esc cancels; empty is the auto title"
+    static let threadsHelp = "Asking first, then busy, then finished in the last 5 min"
+    static let renameHelp = "Return saves, Esc cancels, and an empty name clears it"
 }
 
 /// What a rail row wears: bright (it can still change), quiet (over — 0.72, the text ladder's fg2),
@@ -174,8 +174,8 @@ enum RailWords {
     static func ownsFold(_ id: String) -> Bool { id.hasPrefix(dayPrefix) || id == olderId || id.hasSuffix(endedSuffix) }
     /// `×1` — the chain row's mono figure badge.
     static func resumedFigure(_ n: Int) -> String { "×\(n)" }
-    /// `resumed once` · `resumed 3×` — the badge's tip.
-    static func resumedTip(_ n: Int) -> String { n == 1 ? "resumed once" : "resumed \(n)×" }
+    /// `Resumed once` · `Resumed 3 times` — the badge's tip.
+    static func resumedTip(_ n: Int) -> String { n == 1 ? "Resumed once" : "Resumed \(n) times" }
     /// A folded day's tip: `Yesterday · 5 · 26 min · newest "Hello"`; a day inside Older leads with its full date.
     static func dayTip(title: String, count: Int, billed: Double, newest: String?) -> String {
         var parts = [title, "\(count)", ConsoleFormat.billedShort(billed)]
@@ -193,8 +193,8 @@ enum RailWords {
         if trashed > 0 { parts.append("\(trashed) in the Trash") }
         return parts.joined(separator: ConsoleDisclosureWords.joiner)
     }
-    /// `7 alive · 6 over`
-    static func agentsTip(alive: Int, over: Int) -> String { "\(alive) alive · \(over) over" }
+    /// `7 alive · 6 ended`
+    static func agentsTip(alive: Int, over: Int) -> String { "\(alive) alive · \(over) ended" }
     /// The newest conversation's title in a day (the list is newest first), skipping the crash litter.
     static func newestTitle(_ chains: [JarheadChain]) -> String? { chains.first { !$0.isEmptyConversation }?.displayTitle }
 }
@@ -512,7 +512,7 @@ struct AgentsRail: View, Equatable {
             ConsoleHairline().padding(.top, 12)
             agentsHead.padding(.trailing, -4).padding(.top, 4)
             if visibleAgents.isEmpty {
-                ConsoleEmpty(agents.isEmpty ? "No sessions on this Mac right now." : "Every session is hidden.")
+                ConsoleEmpty(agents.isEmpty ? "Sessions from Claude Code, Codex and other agents show up here." : "Every session is hidden.")
                     .transition(Motion.appear)
             }
             ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
@@ -986,7 +986,7 @@ struct AgentsRail: View, Equatable {
             ConsoleEmpty(gap.line)
                 .transition(.opacity)
         } else if hits.isEmpty && titleOnly.isEmpty && session.searchHits != nil {
-            ConsoleEmpty("No hits for “\(session.searchQuery.trimmingCharacters(in: .whitespaces))”.")
+            ConsoleEmpty("Nothing matches “\(session.searchQuery.trimmingCharacters(in: .whitespaces))”.")
                 .transition(.opacity)
         }
 
@@ -1502,10 +1502,10 @@ struct JarheadNowRow: View {
         .animation(Motion.fade, value: info.sessionId)
     }
 
-    /// New conversation · Clear (nothing to clear without a session: the engine appends no row
-    /// then, and the feed's "Asleep. Press Go." must stay in front of any cleared state).
+    /// New Conversation · Clear (nothing to clear without a session: the engine appends no row
+    /// then, and the feed's "Jarhead sleeps until you press Go." must stay in front of any cleared state).
     private var verbs: [ConsoleVerb] {
-        [ConsoleVerb(id: "new", title: "New conversation", run: newConversation),
+        [ConsoleVerb(id: "new", title: "New Conversation", run: newConversation),
          ConsoleVerb(id: "clear", title: "Clear", disabled: info.sessionId == nil, run: clear)]
     }
 }
@@ -1605,7 +1605,7 @@ struct ThreadRow: View {
         if !isMain, thread.status != .idle {
             out.append(thread.status == .paused ? ConsoleVerb(id: "resume", title: "Resume", run: resume) : ConsoleVerb(id: "pause", title: "Pause", run: pause))
         }
-        if thread.canStop { out.append(ConsoleVerb(id: "stop", title: isMain ? "Stop this turn" : "Stop \(thread.name)", separatorBefore: true, run: stop)) }
+        if thread.canStop { out.append(ConsoleVerb(id: "stop", title: isMain ? "Stop Jarhead" : "Stop \(thread.name)", separatorBefore: true, run: stop)) }
         return out
     }
 }
@@ -1660,7 +1660,7 @@ struct JarheadChainRow: View {
 
     @State private var hovering = false
 
-    private var title: String { chain.displayTitle.isEmpty ? "—" : chain.displayTitle }
+    private var title: String { chain.displayTitle.isEmpty ? AgentsRailWords.nothingHeard : chain.displayTitle }
 
     /// `12:34 · 2.3 min · 8 msgs` — duration, billed, heard + said: spoken (AX) and on the card, not drawn.
     private var metaLine: String {
@@ -1737,7 +1737,7 @@ struct JarheadChainRow: View {
         .consoleHelp(id: AgentsRailWords.chainTip(chain.id), card: Self.card(chain), edge: .trailing)
         .modifier(ConsoleVerbFloat(id: AgentsRailWords.chainTip(chain.id), verbs: menuVerbs, open: verbsOpen, close: closeVerbs))
         .accessibilityLabel("Jarhead conversation, \(title), \(metaLine)" + (chain.isTrashed ? ", in the Trash" : chain.isArchived ? ", archived" : "") + (picked ? ", selected" : ""))
-        .accessibilityHint(open ? "Open in the stream" : "Opens the conversation; ⌘-click selects")
+        .accessibilityHint(open ? "Open in the stream" : "Opens the conversation, or selects it with ⌘-click")
         .accessibilityAddTraits(open || picked ? .isSelected : [])
     }
 

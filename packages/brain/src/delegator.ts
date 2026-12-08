@@ -50,9 +50,9 @@ import { ALL_TOOL_SPECS } from "./tools.ts";
 const log = logger("delegator");
 
 /** A delegation the room-talk gate refused: its ledger summary, and the silent note that closes it for the voice. */
-const NOT_ADDRESSED = "not addressed: room talk, heard and not run";
+const NOT_ADDRESSED = "not addressed to Jarhead, so it did not run";
 /** A refusal the session's end settled: no verdict came before the voice went, so it says so (a paid LC-7 reads both as refusals). */
-const NOT_ADDRESSED_ENDED = "not addressed: the session ended before a name came";
+const NOT_ADDRESSED_ENDED = "not addressed to Jarhead before the session ended, so it did not run";
 const NOT_ADDRESSED_THINKING = "Not run: those words were not said to you. Say nothing about them.";
 
 /**
@@ -613,7 +613,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
     // Oldest first, as cancel() closes them.
     for (const slot of parked) {
       slot.cut.abort();
-      this.addStep(slot.delegation.id, { kind: "note", text: `${SESSION_ENDED}; its threads carried on` });
+      this.addStep(slot.delegation.id, { kind: "note", text: `${SESSION_ENDED}, and its threads carried on` });
       this.closeSlot(slot, slot.result ?? { status: "done" });
     }
     if (run) {
@@ -840,9 +840,9 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
     this.pushDelegation(delegation);
     this.opts.ledger?.append({ at, type: "delegation.created", delegation });
     this.emit("change", delegation);
-    this.addStep(id, { kind: "note", text: `reflex: ${reflex.label} — running ahead of the delegation` });
+    this.addStep(id, { kind: "note", text: `running "${reflex.label}" at once, before the voice asks for it` });
     // A prefire still parked for an earlier utterance is not this one's; it is finished as never delegated.
-    if (this.prefired) this.finishPrefire(this.prefired, "superseded by the next utterance");
+    if (this.prefired) this.finishPrefire(this.prefired, "replaced by what was said next");
 
     const prefired: Prefired = {
       id,
@@ -870,7 +870,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
     };
     this.prefired = prefired;
     // Live may decide Kevin was not talking to it; then nobody adopts this and the record is closed as such.
-    prefired.forgetTimer = setTimeout(() => this.finishPrefire(prefired, "Live never delegated this utterance; forgotten"), this.opts.prefireTtlMs ?? PREFIRE_TTL_MS);
+    prefired.forgetTimer = setTimeout(() => this.finishPrefire(prefired, "the voice never asked for it"), this.opts.prefireTtlMs ?? PREFIRE_TTL_MS);
     prefired.forgetTimer.unref?.();
   }
 
@@ -900,7 +900,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
     if (!p) return undefined;
     const last = items[items.length - 1];
     if (!last || last.id !== p.itemId) {
-      if (items.some((i) => i.id === p.itemId)) this.finishPrefire(p, "a longer request followed; the brain took it whole");
+      if (items.some((i) => i.id === p.itemId)) this.finishPrefire(p, "a longer request followed, and the brain took all of it");
       return undefined;
     }
     this.prefired = undefined;
@@ -920,7 +920,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
       this.addStep(p.id, { kind: "note", text: why });
       const ok = outcome?.ok === true;
       const status = ok ? (outcome.result.kind === "needs-confirmation" ? "awaiting-confirmation" : "done") : "failed";
-      const summary = ok ? `${p.reflex.said} (${why})` : `reflex ${p.reflex.label} did not apply (${why})`;
+      const summary = ok ? `${p.reflex.said} (${why})` : `"${p.reflex.label}" did not work (${why})`;
       // Nobody delegated these words yet: the request window stays where it was.
       this.closeRecord(p.id, status, summary, false);
       log.info(`prefired reflex "${p.reflex.label}" ${status}: ${why}`);
@@ -1089,7 +1089,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
       // room. Live's attention gate is the test on this path; when it fired on words that
       // neither name Jarhead nor land mid-exchange, the log says so, for the day it is wrong.
       if (!addressed && inExchange === false) log.info(`sleep cue "${phrase}" on Live's word alone (not addressed, not mid-exchange)`);
-      this.addStep(aside.id, { kind: "note", text: `sleep cue: "${phrase}" — the engine puts Jarhead to sleep` });
+      this.addStep(aside.id, { kind: "note", text: `heard "${phrase}", so Jarhead goes to sleep` });
       this.closeRecord(aside.id, "done", "going to sleep");
       log.info(`delegation ${aside.id}: sleep cue "${phrase}"`);
       this.opts.onSleep(phrase);
@@ -1120,7 +1120,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
       const aside = this.recordAside(liveId, offsetMs, request, speechEndAt, requestItems);
       this.appendIds.set(aside.id, appendId);
       this.movedOnFrom = undefined;
-      this.addStep(aside.id, { kind: "note", text: `a yes after ${this.userName} moved on from ${floor.name}'s question: nothing armed; the question is asked again`, thread: floor.name });
+      this.addStep(aside.id, { kind: "note", text: `the yes came after ${this.userName} moved on from ${floor.name}'s question, so it allows nothing and the question is asked again`, thread: floor.name });
       this.sayAside(aside.id, appendId, askAgainLine(floor.name, confirmations.pending?.description));
       this.closeRecord(aside.id, "done", `asked ${floor.name}'s question again`);
       log.info(`delegation ${aside.id}: a yes after ${this.userName} moved on; ${floor.name}'s question asked again, nothing armed`);
@@ -1129,7 +1129,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
     if (floor && threads && isYes && confirmations.arm(record) !== undefined) {
       const aside = this.recordAside(liveId, offsetMs, request, speechEndAt, requestItems);
       this.appendIds.set(aside.id, appendId);
-      this.addStep(aside.id, { kind: "note", text: `yes for ${floor.name}'s question; the running task carries on`, thread: floor.name });
+      this.addStep(aside.id, { kind: "note", text: `${this.userName} said yes to ${floor.name}'s question, and the running task carries on`, thread: floor.name });
       try {
         await threads.resume(floor.id, { words: yesWords });
         this.closeRecord(aside.id, "done", `relayed the yes to ${floor.name}`);
@@ -1160,7 +1160,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
       if (!stopped && confirmations.pending?.id === asked) confirmations.dropQuestion();
       log.info(`${this.userName} said no to ${floor.name}'s question: ${stopped ? `${floor.name} stopped` : "its question dropped"}${aside ? "" : "; the rest goes on as a request"}`);
       if (aside) {
-        this.addStep(aside.id, { kind: "note", text: `no for ${floor.name}'s question; ${stopped ? `${floor.name} stopped` : "the question dropped"}; the running task carries on`, thread: floor.name });
+        this.addStep(aside.id, { kind: "note", text: `${this.userName} said no to ${floor.name}'s question, so ${stopped ? `${floor.name} stopped` : "the question was dropped"} and the running task carries on`, thread: floor.name });
         this.closeRecord(aside.id, "done", `${this.userName} said no to ${floor.name}`);
         return;
       }
@@ -1179,13 +1179,13 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
       // The ear answered these very words a moment ago (the same verb from both sources): nothing is said twice.
       const already = target === "client" ? await this.opts.reflexes?.reconcile?.(lastText) : undefined;
       if (already?.kind === "done") {
-        this.addStep(aside.id, { kind: "note", text: `thread verb (${verb.label}) already answered ${this.now() - already.fired.dispatchedAt} ms ago on the ear's words` });
+        this.addStep(aside.id, { kind: "note", text: `"${verb.label}" was already answered ${this.now() - already.fired.dispatchedAt} ms ago, as soon as Jarhead heard it` });
         this.closeRecord(aside.id, "done", "already answered");
         return;
       }
       const name = typeof verb.input["name"] === "string" ? verb.input["name"] : undefined;
       const line = await this.answerThreadVerb(threads, verb.kind, name);
-      this.addStep(aside.id, { kind: "note", text: `thread verb (${verb.label}): answered from the table; the running task carries on` });
+      this.addStep(aside.id, { kind: "note", text: `answered "${verb.label}" without the brain, and the running task carries on` });
       if (line) this.sayAside(aside.id, appendId, line);
       this.closeRecord(aside.id, "done", line ?? verb.label);
       log.info(`delegation ${aside.id}: ${verb.label} → "${(line ?? verb.label).slice(0, 80)}" (0 generations)`);
@@ -1209,7 +1209,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
       } catch (e) {
         log.warn(`follow-up for ${thread.name}: ${(e as Error).message}`);
       }
-      this.addStep(aside.id, { kind: "note", text: ok ? `follow-up for ${thread.name}: "${addressed.words.slice(0, 120)}"; the running task carries on` : `${thread.name} could not take the follow-up`, thread: thread.name });
+      this.addStep(aside.id, { kind: "note", text: ok ? `passed "${addressed.words.slice(0, 120)}" to ${thread.name}, and the running task carries on` : `${thread.name} could not take the follow-up`, thread: thread.name });
       if (!ok) this.sayAside(aside.id, appendId, threads.statusLine(thread.name));
       this.closeRecord(aside.id, ok ? "done" : "failed", ok ? `passed to ${thread.name}` : `${thread.name} is not live`);
       log.info(`delegation ${aside.id}: follow-up for ${thread.name} ("${addressed.words.slice(0, 60)}"), main untouched`);
@@ -1230,7 +1230,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
         if (app && acted && !CORRECTION.test(request) && !(threads.appClaimed?.(app) ?? false) && !threads.byNameLive(app) && threads.spawn(old.delegation.id, app, request)) {
           const aside = this.recordAside(liveId, offsetMs, request, speechEndAt, requestItems);
           this.appendIds.set(aside.id, appendId);
-          this.addStep(aside.id, { kind: "note", text: `overflow: the request names ${app}, which the running task has not touched — a thread of its own; the running task carries on`, thread: app });
+          this.addStep(aside.id, { kind: "note", text: `the request names ${app}, which the running task has not touched, so ${app} gets a thread of its own and the running task carries on`, thread: app });
           this.closeRecord(aside.id, "done", `${app} alongside`);
           log.info(`delegation ${aside.id}: overflow → thread ${app} ("${request.slice(0, 60)}"); the running turn carries on`);
           return;
@@ -1238,7 +1238,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
       }
       old.abort.abort();
       if ((this.opts.threads?.running(old.delegation.id) ?? 0) > 0) {
-        this.park(old, `${this.userName} asked something else; the threads carry on`, { status: "cancelled", summary: `${this.userName} asked something else; the threads carried on` });
+        this.park(old, `${this.userName} asked something else, and the threads carry on`, { status: "cancelled", summary: `${this.userName} asked something else, and the threads carried on` });
       } else {
         this.dropCommentary(old.delegation.id);
         this.finish(old.delegation.id, { status: "cancelled", summary: "superseded by a new request" });
@@ -1294,7 +1294,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
     // Paused: the record exists, nothing runs, the voice was told once when the pause began.
     const refused = this.opts.refuse?.();
     if (refused) {
-      this.addStep(id, { kind: "note", text: `not run: ${refused}` });
+      this.addStep(id, { kind: "note", text: `not run while ${refused}` });
       if (prefired) void prefired.outcome.then(() => undefined);
       this.finish(id, { status: "cancelled", summary: refused });
       return;
@@ -1310,7 +1310,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
       if (this.running?.delegation.id !== id) return; // cancelled or superseded while the undo ran
       if (r?.kind === "done") {
         const lead = this.now() - r.fired.dispatchedAt;
-        this.addStep(id, { kind: "note", text: `reflex ${r.fired.reflex.label} already ran ${lead} ms ago on the ear's words (${Math.round(r.similarity * 100)} % match)` });
+        this.addStep(id, { kind: "note", text: `"${r.fired.reflex.label}" already ran ${lead} ms ago, as soon as Jarhead heard it (${Math.round(r.similarity * 100)} % match)` });
         this.markReflex(id);
         // A meta reflex (a thread verb, the clock) has no line of its own: the engine spoke its result already.
         if (r.fired.reflex.said) say(r.fired.reflex.said);
@@ -1319,12 +1319,12 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
         return;
       }
       if (r?.kind === "partial") {
-        brainTakesIt = `reflex ${r.fired.reflex.label} already ran on the last words of this request ("${r.fired.phrase}"); the brain takes the rest and must not repeat it`;
+        brainTakesIt = `"${r.fired.reflex.label}" already ran on the last words of this request, "${r.fired.phrase}", so the brain does the rest without repeating it`;
         this.addStep(id, { kind: "note", text: brainTakesIt });
       }
       if (r?.kind === "mismatch") {
         const stands = r.undone === false && !r.fired.reflex.idempotent;
-        this.addStep(id, { kind: "note", text: `reflex mismatch: the ear heard "${r.fired.phrase}" and ran ${r.fired.reflex.label}; the request says "${normalizeUtterance(request)}" (${Math.round(r.similarity * 100)} % alike); ${stands ? "it could not be undone, so the brain takes it and must not repeat it on top" : "the brain takes it"}` });
+        this.addStep(id, { kind: "note", text: `Jarhead heard "${r.fired.phrase}" and ran "${r.fired.reflex.label}", but the request says "${normalizeUtterance(request)}", only ${Math.round(r.similarity * 100)} % alike, so ${stands ? `the brain takes it without running "${r.fired.reflex.label}" again, because that could not be undone` : "the brain takes it"}` });
         // The effect stands (a text typed where ⌘Z does not reach): running the request's own
         // reflex now would put the whole text after the ear's; the brain sees the screen first.
         if (stands) brainTakesIt = `reflex ${r.fired.reflex.label} ran on the ear's words and stands`;
@@ -1337,7 +1337,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
       if (done || this.running?.delegation.id !== id) return;
     } else if (prefired) {
       // Adopted, but this is a confirmation or a Responses task: the brain takes it, the record says what already happened.
-      this.addStep(id, { kind: "note", text: `reflex ${prefired.reflex.label} already ran ahead of this request` });
+      this.addStep(id, { kind: "note", text: `"${prefired.reflex.label}" already ran before this request arrived` });
     }
 
     // A circle still being captured is waited for (it is what "this" means); the
@@ -1396,7 +1396,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
     // next request starts at once, and this record closes when the threads do.
     const hands = result.status === "cancelled" ? 0 : (this.opts.threads?.running(id) ?? 0);
     if (hands > 0) {
-      this.park(run, `the brain is done; ${hands} hand${hands === 1 ? "" : "s"} still working`, result);
+      this.park(run, `the brain is done, and ${hands} ${hands === 1 ? "thread is" : "threads are"} still working`, result);
       return;
     }
     this.finish(id, result);
@@ -1551,8 +1551,8 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
     const room = saidTo ? heardItems.filter((i) => !saidTo(i)) : heardItems;
     const words = room.map((i) => i.text).join(" ").trim() || "(no words on the transcript)";
     const aside = this.recordAside(liveId, offsetMs, words, this.speechEndAt(heardItems, offsetMs), heardItems);
-    const quoted = `not addressed: "${words.slice(0, 120)}"`;
-    this.addStep(aside.id, { kind: "note", text: ended ? `${quoted}; the session ended before a name came, so it stays on the record and was not run` : `${quoted} — heard, kept on the record, not run` });
+    const quoted = `heard "${words.slice(0, 120)}"`;
+    this.addStep(aside.id, { kind: "note", text: ended ? `${quoted}, and the session ended before Jarhead heard its name` : `${quoted}, which was not said to Jarhead` });
     this.closeRecord(aside.id, "cancelled", ended ? NOT_ADDRESSED_ENDED : NOT_ADDRESSED);
     return { aside, words };
   }
@@ -1603,20 +1603,20 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
       if (this.running?.delegation.id !== id) return true;
       const lead = this.now() - prefired.at;
       if (!matches) {
-        this.addStep(id, { kind: "note", text: `reflex ${prefired.reflex.label} already ran ${lead} ms ago, but the request says more; the brain takes it whole` });
+        this.addStep(id, { kind: "note", text: `"${prefired.reflex.label}" already ran ${lead} ms ago, but the request says more, so the brain takes all of it` });
         return false;
       }
       reflex = prefired.reflex;
-      this.addStep(id, { kind: "note", text: `the delegation arrived ${lead} ms after the reflex ran` });
+      this.addStep(id, { kind: "note", text: `the request arrived ${lead} ms after "${reflex.label}" ran` });
       if (!settled) {
-        this.addStep(id, { kind: "note", text: `reflex ${reflex.label} did not apply; the brain takes it` });
+        this.addStep(id, { kind: "note", text: `"${reflex.label}" did not work, so the brain takes it` });
         return false;
       }
       outcome = settled;
     } else {
       reflex = reflexes.match(request);
       if (!reflex) return false;
-      this.addStep(id, { kind: "note", text: `reflex: ${reflex.label}` });
+      this.addStep(id, { kind: "note", text: `running "${reflex.label}" at once, without the brain` });
       this.emit("phase", "acting");
       try {
         outcome = await reflexes.run(reflex, sink);
@@ -1627,7 +1627,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
       this.emit("reflex", reflex.label, outcome.ms, false);
     }
     if (!outcome.ok) {
-      this.addStep(id, { kind: "note", text: `reflex ${reflex.label} did not apply (${outcome.result.kind === "error" ? outcome.result.message.slice(0, 200) : outcome.result.kind}); the brain takes it` });
+      this.addStep(id, { kind: "note", text: `"${reflex.label}" did not work, so the brain takes it (${outcome.result.kind === "error" ? outcome.result.message.slice(0, 200) : outcome.result.kind})` });
       // The batch's own account (what it did, where it stopped) rides with the task so the model does not repeat the walk.
       if (outcome.did) this.reflexNotes.set(id, [`reflex "${reflex.label}": ${outcome.did.slice(0, 400)}`]);
       return false;
@@ -1861,7 +1861,7 @@ export class Delegator extends EventEmitter<DelegatorEvents> {
     this.running = undefined;
     run.result = result;
     this.parked.set(id, run);
-    this.addStep(id, { kind: "note", text: `${note}; draining` });
+    this.addStep(id, { kind: "note", text: note });
     this.lastDelegationEndMs = Math.max(this.lastDelegationEndMs, this.opts.live.nowMs || run.delegation.offsetMs);
     log.info(`delegation ${id} draining: ${note}${this.parked.size > 1 ? ` (${this.parked.size} draining)` : ""}`);
     const threads = this.opts.threads;

@@ -119,17 +119,17 @@ export function helperTilesOf(apps: readonly RunningApp[], opts: { readonly bund
 }
 
 /**
- * The clause that names the cause: "jarhead-hands pid 66017 is a Foreground app (the
- * second tile) — the pin is fine; rebuild the helper (pnpm build:mac) and relaunch,
- * then dock --fix clears the leftover". `remedy` is what clears the leftover where the
- * clause is read: the CLI's `dock --fix`, the Console's Fix the Dock.
+ * The clause that names the cause: "jarhead-hands pid 66017 runs as a Foreground app,
+ * so the Dock shows a second tile. The pin is fine. Run pnpm build:mac and relaunch
+ * Jarhead, then dock --fix clears the leftover". `remedy` is what clears the leftover where
+ * the clause is read: the CLI's `dock --fix`, the Console's Fix the Dock.
  */
 export function describeHelperTiles(helpers: readonly RunningApp[], remedy = "dock --fix"): string {
   if (helpers.length === 0) return "";
   const names = [...new Set(helpers.map((h) => basenameOf(h.executable ?? "") || "a helper"))].join(", ");
   const pids = helpers.map((h) => h.pid).join(", ");
-  const who = helpers.length === 1 ? `${names} pid ${pids} is a Foreground app (the second tile)` : `${names} pids ${pids} are Foreground apps (the extra tiles)`;
-  return `${who}, but the pin is fine; rebuild the helper (pnpm build:mac) and relaunch, then ${remedy} clears the leftover`;
+  const who = helpers.length === 1 ? `${names} pid ${pids} runs as a Foreground app, so the Dock shows a second tile` : `${names} pids ${pids} run as Foreground apps, so the Dock shows extra tiles`;
+  return `${who}. The pin is fine. Run pnpm build:mac and relaunch Jarhead, then ${remedy} clears the leftover`;
 }
 
 export interface DockOptions {

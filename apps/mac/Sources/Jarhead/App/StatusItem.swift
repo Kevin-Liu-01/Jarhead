@@ -143,7 +143,7 @@ final class StatusItem: NSObject {
         let phase = state.phase
         item.button?.image = StatusItem.glyph(for: phase)
         item.button?.appearsDisabled = !state.connected
-        item.button?.toolTip = state.connected ? "Jarhead: \(StatusItem.label(for: phase))" : "Jarhead: daemon \(state.daemonDetail)"
+        item.button?.toolTip = state.connected ? "Jarhead: \(StatusItem.label(for: phase))" : "Jarhead: \(state.daemonDetail)"
         item.menu = buildMenu()
     }
 
@@ -185,7 +185,7 @@ final class StatusItem: NSObject {
         switch AppState.transportPress(for: phase) {
         case .go: return "Go"
         case .pause: return "Pause"
-        case .stop: return "Cancel connecting"
+        case .stop: return "Cancel Connecting"
         }
     }
 
@@ -237,12 +237,12 @@ final class StatusItem: NSObject {
             snooze.keyEquivalentModifierMask = Hotkeys.Action.snooze.keyEquivalent.1
             snooze.target = self
             snooze.image = StatusItem.symbol("bell.fill")
-            snooze.toolTip = "Snooze: rings again in \(minutes) min (\(Hotkeys.Action.snooze.glyph))"
+            snooze.toolTip = "Ring again in \(minutes) min (\(Hotkeys.Action.snooze.glyph))"
             menu.addItem(snooze)
             let done = NSMenuItem(title: "Done", action: #selector(doDoneRing), keyEquivalent: "")
             done.target = self
             done.image = StatusItem.symbol("checkmark.circle.fill")
-            done.toolTip = "Done: stops the \(ring.kind)"
+            done.toolTip = "Stop the \(ring.kind)"
             menu.addItem(done)
         } else if let next = state.nextFire {
             let row = NSMenuItem(title: StatusItem.nextLabel(next), action: nil, keyEquivalent: "")
@@ -278,7 +278,7 @@ final class StatusItem: NSObject {
         stop.target = self
         stop.isEnabled = true
         stop.image = StatusItem.symbol(ConsoleGlyph.stop)
-        stop.toolTip = "Stop everything: close the session, sleep (⌥⎋)"
+        stop.toolTip = "Stop everything and put Jarhead to sleep (⌥⎋)"
         if phase == .asleep { stop.attributedTitle = StatusItem.spentTitle(StatusWords.stopped) }
         menu.addItem(stop)
 
@@ -294,7 +294,7 @@ final class StatusItem: NSObject {
         console.image = StatusItem.symbol("rectangle.3.group.fill")
         menu.addItem(console)
 
-        let summon = NSMenuItem(title: "Summon Orb to Cursor", action: #selector(doSummon), keyEquivalent: "")
+        let summon = NSMenuItem(title: "Summon Blob to Cursor", action: #selector(doSummon), keyEquivalent: "")
         summon.target = self
         summon.image = StatusItem.symbol(ConsoleGlyph.summon)
         menu.addItem(summon)
@@ -307,7 +307,7 @@ final class StatusItem: NSObject {
         let automations = NSMenuItem(title: "Automations…", action: #selector(doOpenAutomations), keyEquivalent: "")
         automations.target = self
         automations.image = StatusItem.symbol("alarm.fill")
-        automations.toolTip = "What is set to fire while Jarhead sleeps (the Console's Automations section)"
+        automations.toolTip = "What is set to run while Jarhead sleeps"
         menu.addItem(automations)
 
         menu.addItem(.separator())
@@ -351,11 +351,11 @@ final class StatusItem: NSObject {
             menu.addItem(cancel)
         }
 
-        let askAll = NSMenuItem(title: "Ask for everything…", action: #selector(doAskAll), keyEquivalent: "")
+        let askAll = NSMenuItem(title: "Ask for Everything…", action: #selector(doAskAll), keyEquivalent: "")
         askAll.target = self
         askAll.isEnabled = !(state.permissionSweep?.running ?? false)
         askAll.image = StatusItem.symbol(ConsoleGlyph.ask)
-        askAll.toolTip = "Ask for every permission Jarhead can use, one dialog at a time, then the System Settings panes"
+        askAll.toolTip = "Ask for each permission in turn, then open System Settings for the rest"
         menu.addItem(askAll)
 
         quit.image = StatusItem.symbol(ConsoleGlyph.quit)
@@ -494,7 +494,7 @@ final class StatusItem: NSObject {
     /// "Permissions: 3 missing (2 required)", "Permissions: all 16 granted", "Permissions: asking…".
     static func permissionsLabel(_ list: [PermissionInfo], sweep: PermissionSweepProgress?) -> String {
         if let sweep, sweep.running { return "Permissions: asking…" }
-        guard list.contains(where: { $0.checkedAt != nil }) else { return "Permissions: not read yet" }
+        guard list.contains(where: { $0.checkedAt != nil }) else { return "Permissions: checking…" }
         let missing = list.filter { $0.grant != .granted }
         if missing.isEmpty { return "Permissions: all \(list.count) granted" }
         let required = missing.filter(\.required).count
@@ -524,7 +524,7 @@ final class StatusItem: NSObject {
         case .off(let reason): return GateWords.off(reason)
         case .listening:
             let phrase = phrases.first { !$0.trimmingCharacters(in: .whitespaces).isEmpty } ?? "the wake word"
-            if paused { return "paused · say “\(phrase)” or press Go" }
+            if paused { return "Say “\(phrase)” or press Go to resume" }
             return "Listening for “\(phrase)”" + (auth == .none ? GateWords.noAuth() : "")
         case .heard: return "Heard you"
         case .authenticating(let method): return "Waiting for \(method)"

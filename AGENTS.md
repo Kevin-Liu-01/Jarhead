@@ -777,9 +777,9 @@ in a state a probe prints. `docs/AUDIO.md` is the reader's version; this is the 
   started. The daemon has not sent its state yet."). `w3-3-check.sh` checks the
   app's half headless.
 - **A red night waits on the island** (SL-15, W3-2). An unattended fire that
-  failed raises `automation.failed`, one per row, with Run now, or Open Console
+  failed raises `automation.failed`, one per row, with Run Now, or Open Console
   when a retry would fail the same way. The row's next green fire, its own or a
-  Run now, clears it, and so does Move to Trash. A Run now that fails renews a
+  Run Now, clears it, and so does Move to Trash. A Run Now that fails renews a
   problem the row already has, with the retry's words (`raiseFailed` when
   `failedProblems` holds the row). On a row with none it raises nothing, because
   its toast says how it went. A `fired` event says `ring: true` only when the fire

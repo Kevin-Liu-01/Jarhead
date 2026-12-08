@@ -574,8 +574,8 @@ test("answerYes arms only when the floor is that thread's: refused with the floo
   assert.doesNotMatch(h.table.get(spotifyId)!.question ?? "", /Queued behind/);
   assert.match(h.table.get(spotifyId)!.question ?? "", /Send/);
   assert.equal(h.scheduler.turnsOf(spotifyId)[0]!.summary, h.table.get(spotifyId)!.question);
-  assert.deepEqual(await h.scheduler.answerYes(spotifyId), { ok: false, reason: "another question is on the floor: Slack's" });
-  assert.deepEqual(await h.scheduler.answerYes(MAIN_THREAD_ID), { ok: false, reason: "another question is on the floor: Slack's" });
+  assert.deepEqual(await h.scheduler.answerYes(spotifyId), { ok: false, reason: "answer Slack's question first" });
+  assert.deepEqual(await h.scheduler.answerYes(MAIN_THREAD_ID), { ok: false, reason: "answer Slack's question first" });
   assert.equal(results["Slack"]!.length, 1, "nothing ran");
   assert.equal(h.hands.named("click").length, 0);
   const ok = await h.scheduler.answerYes(slackId);

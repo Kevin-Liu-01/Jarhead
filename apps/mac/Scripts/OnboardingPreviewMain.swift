@@ -285,16 +285,16 @@ enum OnboardingFakePermissions {
         case "waiting":
             // A dialog that returned at once: the sweep waits for the grant, Next or Cancel.
             return PermissionSweepProgress(stage: .waiting, total: 16, index: 3, current: .screenRecording,
-                                           line: "3 of 16 · Screen Recording · allow it, or switch Jarhead on in Privacy & Security › Screen & System Audio Recording",
+                                           line: "3 of 16 · allow Screen Recording, or switch Jarhead on in Privacy & Security › Screen & System Audio Recording",
                                            remaining: [.screenRecording], group: [.screenRecording])
         case "settings":
             return PermissionSweepProgress(stage: .settings, total: 16, index: 7, current: .fullDiskAccess,
-                                           line: "7 of 16 · Full Disk Access · switch Jarhead on in Privacy & Security › Full Disk Access",
+                                           line: "7 of 16 · switch Jarhead on for Full Disk Access in Privacy & Security › Full Disk Access",
                                            remaining: [.fullDiskAccess, .filesDocuments], group: [.fullDiskAccess])
         case "folders":
             // Kinds that share a pane walk as one step.
             return PermissionSweepProgress(stage: .settings, total: 16, index: 14, current: .filesDesktop,
-                                           line: "14 of 16 · Desktop folder, Documents folder, Downloads folder · switch Jarhead on for each in Privacy & Security › Files and Folders",
+                                           line: "14 of 16 · switch Jarhead on for Desktop folder, Documents folder, Downloads folder in Privacy & Security › Files and Folders",
                                            remaining: [.filesDesktop, .filesDocuments, .filesDownloads], group: [.filesDesktop, .filesDocuments, .filesDownloads])
         case "done":
             return PermissionSweepProgress(stage: .done, total: 16, index: 16, current: nil,
@@ -385,7 +385,7 @@ struct OnboardingFakeData {
                  settings: settings(brain: .openaiCompatible, model: "qwen3:32b", baseUrl: "http://localhost:11434", onboarded: true,
                                     wake: WakeSettings(enabled: true, phrases: ["jarhead"], auth: .passphrase)),
                  permissions: permissions(microphone: .denied, screenRecording: .granted, accessibility: .denied),
-                 problems: [Problem(kind: "voice.connection", text: "could not reach api.openai.com: fetch failed", remedy: nil, since: ago(30))], brainReady: false, handsReady: false,
+                 problems: [Problem(kind: "voice.connection", text: "api.openai.com unreachable: fetch failed", remedy: nil, since: ago(30))], brainReady: false, handsReady: false,
                  setup: SetupStatus(openaiKey: .invalid, brain: .unavailable, brainDetail: "connect ECONNREFUSED 127.0.0.1:11434", liveModel: "gpt-live-1",
                                     secrets: SetupStatus.Secrets(openai: true, anthropic: false, brainApiKey: true),
                                     local: noServer(), dataPaths: cloudPaths(brain: "OpenAI qwen3:32b: screenshots and tool results leave")),

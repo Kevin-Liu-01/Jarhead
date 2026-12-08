@@ -812,18 +812,18 @@ export class Automations implements AutomationSource {
   }
 
   /**
-   * SL-15: a fire failed, so the island says so until Kevin is back: "backup failed 23:00 · recipe backup exit 1 · disk
+   * SL-15: a fire failed, so the island says so until Kevin is back: "backup failed at 23:00: recipe backup exit 1 · disk
    * full". One problem per row. Every red fire is raised fresh, with its own since and ledger row: the engine's list may
    * have lost the last one (Clear all, the cap), and a nightly failure reads the same word for word. Run now retries it;
    * when a retry would fail the same way (retryFailsTheSame), the button opens the Console instead. `said` is the
    * executor's own detail for the step it `stopped` at.
    */
   private raiseFailed(a: Automation, at: number, detail: string | undefined, stopped: AutomationAction | undefined, said: string): void {
-    const text = `${a.name} failed ${clockOf(at)}${detail ? ` · ${detail}` : ""}`;
+    const text = `${a.name} failed at ${clockOf(at)}${detail ? `: ${detail}` : ""}`;
     this.clearFailed(a.id);
     this.failedProblems.set(a.id, text);
     const needsChange = retryFailsTheSame(a, stopped, said, this.opts.settings().automations);
-    this.opts.problem("automation.failed", text, needsChange ? { label: "Open Console", command: { type: "open-console" } } : { label: "Run now", command: { type: "automation.run", id: a.id } });
+    this.opts.problem("automation.failed", text, needsChange ? { label: "Open Console", command: { type: "open-console" } } : { label: "Run Now", command: { type: "automation.run", id: a.id } });
   }
 
   /** The row's automation.failed problem is over: an ok fire, a red one that replaces it, the row moved to the Trash. */
@@ -915,7 +915,7 @@ export class Automations implements AutomationSource {
       return;
     }
     const detail = `missed ${describeInstant(dueAt).slice(0, 5)} · ${words}`;
-    this.opts.problem("automation.missed", `missed ${a.name} ${describeInstant(dueAt).slice(0, 5)} · ${words}`, { label: "Run now", command: { type: "automation.run", id: a.id } });
+    this.opts.problem("automation.missed", `Missed ${a.name} at ${describeInstant(dueAt).slice(0, 5)}: ${words}`, { label: "Run Now", command: { type: "automation.run", id: a.id } });
     if (this.repeats(a)) {
       const next = nextFire(a.when, now, a.createdAt);
       this.write(mut(a, { state: next === undefined ? "done" : "armed", nextAt: next, snoozedUntil: undefined, missed: a.missed + 1, lastDetail: detail, updatedAt: now }), "engine", detail);
@@ -1263,7 +1263,7 @@ export class Automations implements AutomationSource {
     if (!a) return { ok: false, text: `no automation ${id}` };
     const clean = name.replace(/\s+/g, " ").trim();
     if (!clean) return { ok: false, text: "a name is needed" };
-    if (clean.length > AUTOMATION_NAME_CHARS) return { ok: false, text: `"${cut(clean, 30)}" is too long (${AUTOMATION_NAME_CHARS} at most)` };
+    if (clean.length > AUTOMATION_NAME_CHARS) return { ok: false, text: `"${cut(clean, 30)}" is too long · ${AUTOMATION_NAME_CHARS} characters at most` };
     const holder = this.nameHolder(clean, a.id);
     if (holder?.live) return { ok: false, text: `another automation is named "${clean}"` };
     if (holder) this.retire(holder.row, by, this.now());
@@ -1285,7 +1285,7 @@ export class Automations implements AutomationSource {
         // the socket saying `by: "cli"`) is never a yes: its free kinds arm at once and a confirm-tier row is refused, not asked.
         const by: ArmOrigin = cmd.by === "cli" ? "cli" : "console";
         const r = this.arm(cmd.automation as AutomationSetInput, by, by === "console", {});
-        if (r.kind === "confirm") return toast(by === "cli" ? `not armed: ${r.question} (that needs a yes, and the CLI hears none; set it up by voice or in the Console)` : `needs a yes: ${r.question}`, "warn");
+        if (r.kind === "confirm") return toast(by === "cli" ? `not armed: ${r.question} · it needs a yes, so set it up by voice or in the Console` : `needs a yes: ${r.question}`, "warn");
         toast(r.kind === "armed" ? r.text : `not armed: ${r.reason}`, r.kind === "armed" ? "info" : "warn");
         return;
       }
@@ -1315,7 +1315,7 @@ export class Automations implements AutomationSource {
         const clean: ShellRecipe = { name: cut(name, AUTOMATION_NAME_CHARS), command: String(recipe.command), ...(recipe.cwd ? { cwd: recipe.cwd } : {}), timeoutSeconds: Math.min(600, Math.max(1, Math.round(Number(recipe.timeoutSeconds) || RECIPE_TIMEOUT_DEFAULT_S))), approvedAt: now };
         const all = this.opts.settings().automations.recipes;
         const trashed = recipeNamed(all, clean.name, "any");
-        if (trashed?.trashedAt !== undefined) return toast(`recipe ${trashed.name} is in the Trash; restore it, or pick another name`, "warn");
+        if (trashed?.trashedAt !== undefined) return toast(`recipe ${trashed.name} is in the Trash · restore it or pick another name`, "warn");
         const rest = all.filter((r) => r.name.toLowerCase() !== clean.name.toLowerCase());
         this.opts.updateSettings({ automations: { ...this.opts.settings().automations, recipes: [...rest, clean] } });
         this.opts.ledger.append({ at: now, type: "recipe.set", recipe: clean, by: "kevin" });

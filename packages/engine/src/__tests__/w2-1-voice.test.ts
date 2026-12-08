@@ -86,8 +86,8 @@ test("V3 (audit repro): a Live socket that goes silent is dropped as connection_
     }
     assert.ok(socks[0]!.closed, "60 s of a silent socket was never noticed");
     assert.ok(droppedAfter <= Math.ceil(Engine.LIVE_SILENCE_MS / 1000) + 1, `dropped after ${droppedAfter} s`);
-    assert.ok(toasts(events).includes("connection lost; reconnecting"), JSON.stringify(toasts(events)));
-    assert.ok(engine.typedProblems().some((p) => p.kind === "voice.connection" && p.text.startsWith("connection lost")));
+    assert.ok(toasts(events).includes("connection lost · reconnecting"), JSON.stringify(toasts(events)));
+    assert.ok(engine.typedProblems().some((p) => p.kind === "voice.connection" && p.text.startsWith("Connection lost")));
     // The reconnect: one new socket, the conversation carried on from the dropped session.
     assert.ok(await until(() => socks.length === 2), "no reconnect");
     socks[1]!.open();

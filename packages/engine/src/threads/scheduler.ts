@@ -1193,7 +1193,7 @@ export class ThreadScheduler {
     const floor = this.opts.desk.floor;
     if (!floor) return { ok: false, reason: "no question is waiting" };
     const laneId = threadId === MAIN_THREAD_ID ? ThreadAwareRunner.ACTOR : threadId;
-    if (floor.laneId !== laneId) return { ok: false, reason: `another question is on the floor: ${floor.name}'s` };
+    if (floor.laneId !== laneId) return { ok: false, reason: `answer ${floor.name}'s question first` };
     if (threadId === MAIN_THREAD_ID) return { ok: false, reason: "the main thread's yes is the engine's to arm" };
     const job = this.jobs.get(threadId);
     if (!job || job.settled) return { ok: false, reason: "that thread is gone" };

@@ -76,7 +76,7 @@ enum SettingsWords {
     static let trash = "Trash"
     static let wakeWordRow = "Wake word"
     static let phrasesRow = "Phrases"
-    static let authRow = "Auth"
+    static let authRow = "Unlock"
     static let passphraseRow = "Passphrase"
     // toggles' hints (≤ 4 words: the consequence, not the label; ≤ 112 pt at sans 11 — the room
     // beside a 60 pt toggle in the 182 pt control column; check-kit measures them)
@@ -85,7 +85,7 @@ enum SettingsWords {
     static let rememberHint = "learns while on"
     static let recordingHint = "shares the mic"
     /// Off silences the interface sounds only: an alarm, a timer and a chime still ring (99.6 pt at sans 11; the rail has 112).
-    static let soundsHint = "rings always sound"
+    static let soundsHint = "alarms still ring"
     // words on the rows
     static let minutes = "min"
     static let notch = "Notch"
@@ -113,13 +113,13 @@ enum SettingsWords {
     static let systemDefaultPrefix = "system default"
     static let pickAModel = "pick a model"
     static let backendDefault = "backend default"
-    static let gateRests = "Awake, so the gate rests until the session ends"
-    static let switchNow = "Switch now"
-    static let learnNow = "Learn now"
-    static let sweepNow = "Sweep now"
-    static let sweepArmed = "Move older days to Trash"
+    static let gateRests = "The wake word waits until the session ends"
+    static let switchNow = "Switch Now"
+    static let learnNow = "Learn Now"
+    static let sweepNow = "Sweep Now"
+    static let sweepArmed = "Move Older Days to Trash"
     static let revealInFinder = "Reveal in Finder"
-    static let setUpAgain = "Set up again…"
+    static let setUpAgain = "Set Up Again…"
     static let checkVerb = "Check"
     static let ready = "Ready"
     static let unavailable = "Unavailable"
@@ -139,11 +139,11 @@ enum SettingsWords {
     static let same = "same"
     static let refused = "refused"
     static let took = "took"
-    static let notRead = "Not read yet."
+    static let notRead = "Not checked yet."
     // hints
-    static let memoryOff = "Off: nothing is learned or used. What was remembered stays."
+    static let memoryOff = "Jarhead does not learn or use memory, and keeps what it already knows."
     /// design12: under the Recording toggle while On (the `memoryOff` idiom).
-    static let recordingOn = "No Apple unit. Jarhead holds the wire while he speaks; a word over him opens it."
+    static let recordingOn = "Echo cancellation is off, so Jarhead ignores the mic while it speaks unless you talk over it."
     /// `Shared with QuickTime Player.` · two names, then `+ n`; appended under Speaks, never alone.
     static func sharedWith(_ names: [String]) -> String {
         let shown = names.prefix(2).joined(separator: ", ")
@@ -182,36 +182,36 @@ enum SettingsWords {
     static let explicit = "explicit"
     static let defaultOutput = "default output"
     static let recordingBadge = ConsoleDisclosureWords.recording
-    static let retentionHint = "Older days move to the trash, never out of it. Pinned conversations keep their days."
-    static let trashHint = "Nothing is deleted here; the trash is emptied in Finder."
-    static let anyoneWakes = "Anyone who says the word wakes it."
-    static let phrasesHint = "Any of these wakes it; comma-separated"
-    static let notchHint = "Lives in the notch; floats free when the main display has none."
-    static let freeHint = "Floats free; stays where it last worked."
+    static let retentionHint = "Older days move to the Trash, and pinned conversations keep their days."
+    static let trashHint = "Jarhead never empties the Trash, so you empty it in Finder."
+    static let anyoneWakes = "Anyone who says the wake word wakes Jarhead."
+    static let phrasesHint = "Separate phrases with commas, and any of them wakes Jarhead."
+    static let notchHint = "The blob lives in the notch, or floats free when there is none."
+    static let freeHint = "The blob floats free and stays where it last worked."
     // tips (verb first, ≤ 60, no full stop)
     static let languageTip = "Speaks English whatever language it hears"
-    static let accentTip = "How the English sounds (best-effort on the voice's side)"
-    static let notchTip = "The orb lives and sleeps in the notch"
-    static let freeTip = "The orb floats free and stays where it last worked"
-    static let learnNowTip = "Read what has not been read yet, now"
+    static let accentTip = "Pick the accent the voice aims for"
+    static let notchTip = "Keep the blob in the notch, where it sleeps"
+    static let freeTip = "Let the blob float and stay where it last worked"
+    static let learnNowTip = "Learn from the conversations not read yet"
     static let memoryIsOff = "Memory is off"
     static let pendingTip = "Conversations that ended and are not read yet"
-    static let sweepTip = "Move the days past retention to the trash (asks first)"
+    static let sweepTip = "Ask first, then move older days to the Trash"
     static let sweepNothing = "Both keep forever, so nothing would move"
-    static let sweepGoTip = "Move them now (each comes back with Restore)"
+    static let sweepGoTip = "Move them now, and Restore brings any day back"
     static let keepAll = "Keep everything where it is"
     static let cancelSweep = "Cancel the sweep"
-    static let ledgerTip = "Days a day's conversations stay before the sweep"
-    static let shotsTip = "Days a day's screenshots stay before the sweep"
-    static let revealTrashTip = "Show the trash in Finder, where emptying it happens"
+    static let ledgerTip = "Keep conversations this many days before the Trash"
+    static let shotsTip = "Keep screenshots this many days before the Trash"
+    static let revealTrashTip = "Show the Trash folder in Finder to empty it"
     static let noTrash = "No trash folder yet"
-    static let setUpAgainTip = "Open the setup wizard"
+    static let setUpAgainTip = "Run Setup again"
     static let noKeyTip = "No OpenAI key"
     static let uncheckedTip = "Not checked yet"
     static func keyWorks(_ model: String) -> String { "Works with \(model)" }
     /// The key answered but the Live model probe came back 404 (SetupStatus.openaiKey = noLiveModel).
-    static func keyNoLiveModel(_ model: String) -> String { "Key works, but \(model) is not on it: enable it on the key's OpenAI project" }
-    static let keyRejected = "Rejected by OpenAI: paste a fresh one"
+    static func keyNoLiveModel(_ model: String) -> String { "The key works, but its OpenAI project needs \(model) turned on" }
+    static let keyRejected = "OpenAI rejected this key, so paste a new one"
     static let nothingHeard = "Nothing heard yet"
     // mic
     static let micAuto = "Auto"
@@ -224,17 +224,17 @@ enum SettingsWords {
     static let micGone = "gone"
     static let micUnavailable = "Unavailable"
     static let micNoun = "microphones"
-    static let micFoot = "Ranks the connected microphones: the pick, the built-in, the one used last, the system default"
+    static let micFoot = "Auto tries your pick, the built-in mic, the one used last, then the default"
     static func using(_ name: String) -> String { "Using \(name)" }
     static let systemDefault = "system default (echo cancellation)"
     static func echoFollows(active: String, wanted: String) -> String {
-        "Using \(active). Echo cancellation follows the system default; make \(wanted) the default in Sound settings to use it."
+        "Using \(active), because echo cancellation follows the system default. Make \(wanted) the default in Sound settings to use it."
     }
     // matching
-    static let matchOpenAI = "Item text goes to OpenAI for matching (the voice key); nothing else leaves"
-    static func matchLocal(_ model: String) -> String { "Item text goes to \(model) on this Mac; nothing leaves for memory" }
-    static let matchLocalUnnamed = "Item text goes to a model on this Mac; nothing leaves for memory"
-    static let matchKeyword = "Keyword matching: nothing leaves the Mac. Add the OpenAI key or pull an embedding model for closer matches."
+    static let matchOpenAI = "Memory text goes to OpenAI on your voice key, and nothing else leaves."
+    static func matchLocal(_ model: String) -> String { "Memory text goes to \(model) on this Mac, so nothing leaves." }
+    static let matchLocalUnnamed = "Memory text goes to a model on this Mac, so nothing leaves."
+    static let matchKeyword = "Matching uses keywords, so nothing leaves the Mac. Add the OpenAI key or pull an embedding model for closer matches."
     // a11y
     static let modelId = "Model id"
     static let serverURL = "Server base URL"
@@ -244,18 +244,18 @@ enum SettingsWords {
         let a = account.trimmingCharacters(in: .whitespacesAndNewlines)
         return a.isEmpty ? "your name" : a
     }
-    static let nameTip = "What Jarhead calls you (empty uses this Mac's account name)"
+    static let nameTip = "What Jarhead calls you, or this Mac's account name if empty"
     static let localServerRoot = "Local server root"
     static let wakePhrasesLabel = "Wake phrases, comma separated"
     static let wakePassphraseLabel = "Wake passphrase"
     static let autoWakeLabel = "Auto-wake on launch"
     static let rememberLabel = "Remember across sessions"
-    static let recordingLabel = "Recording a demo: hand the mic back, guard the echo"
-    static let soundsLabel = "Sounds: heard, awake, pause, sleep and the other small cues"
+    static let recordingLabel = "Recording mode, which shares the mic with other apps"
+    static let soundsLabel = "Sounds for heard, awake, pause, sleep and other small cues"
     static let volumeLabel = "Sound volume"
     static let percent = "%"
     static let idleLabel = "Idle sleep, minutes"
-    static func orbHome(_ notch: Bool) -> String { "Orb home: \(notch ? SettingsWords.notch : SettingsWords.free)" }
+    static func orbHome(_ notch: Bool) -> String { "Blob home: \(notch ? SettingsWords.notch : SettingsWords.free)" }
     static func accentLabel(_ accent: String) -> String { "Accent: \(accent)" }
     static func languageLabel(_ language: String) -> String { "Language: \(language)" }
     static func retentionLabel(_ what: String, _ title: String) -> String { "\(what) retention: \(title)" }
@@ -274,37 +274,37 @@ enum NowWords {
     static let expires = "Expires"
     static let context = "Context"
     static let expiresIn = "in "
-    static let noSession = "No session. Nothing billed."
+    static let noSession = "There is no session, so nothing is billed."
     static let elapsed = "Elapsed"
     static let audio = "Audio"
     static let input = "Input"
     static let output = "Output"
     static let circled = "Circled"
     static let clear = "Clear"
-    static let clearAll = "Clear all"
-    static let circleSomething = "Circle something…"
+    static let clearAll = "Clear All"
+    static let circleSomething = "Circle Something…"
     static let forgetCircles = "Forget the circled regions"
     static let forgetCircle = "Forget this circle"
     static let threads = "Threads"
     static func running(_ n: Int) -> String { "\(n) running" }
     static let stop = "Stop"
     static let memory = "Memory"
-    static let usedThisTurn = "used this turn"
+    static let usedThisTurn = "used in the last request"
     static let usedTip = "The lines the brain was given for the last request"
     static let brain = "Brain"
     static let hands = "Hands"
-    static let handsReady = "see + click"
+    static let handsReady = "can see and click"
     static let handsNeed = "needs permissions"
     static let ready = "ready"
     static let notReady = "not ready"
     static let local = "local"
-    static let askAll = "Ask all"
+    static let askAll = "Ask All"
     static let askAllTip = "Ask for every permission, one dialog at a time"
     static let request = "Request"
     static let openSettings = "Open"
     static let copy = "Copy"
     static let ask = "Ask"
-    static let copyTip = "Copy the command to run by hand, never here"
+    static let copyTip = "Copy the command to run in Terminal"
     static func requestTip(_ label: String) -> String { "Ask for \(label.lowercased()) access" }
     static let openSettingsTip = "Open the System Settings pane"
     static let openSettingsDragTip = "Open the System Settings pane and drag Jarhead.app in"
@@ -319,12 +319,12 @@ enum NowWords {
     /// A granted area's head names this many; the rest is `+n`.
     static let namesShown = 2
     static func more(_ n: Int) -> String { "+\(n)" }
-    static func engine(_ n: Int) -> String { "\(n) engine" }
+    static func engine(_ n: Int) -> String { "\(n) other" }
     static let details = "Details"
     static let detailsTip = "Show the crash report in Finder"
     static let dismiss = "Dismiss the crash notice"
     static let relaunched = "relaunched"
-    static let notRelaunched = "not relaunched (three crashes in ten minutes)"
+    static let notRelaunched = "not relaunched after three crashes in ten minutes"
     static let loading = "Loading…"
     static let dot = " · "
     // fold ids (remembered)
@@ -360,7 +360,7 @@ enum LedgerWords {
     static let reading = "Reading…"
     static let sessions = "Sessions"
     static let utterances = "Utterances"
-    static let delegations = "Delegations"
+    static let delegations = "Tasks"
     static let billed = "Billed"
     static let unread = "—"
     /// The filter appears past this many days.
@@ -1013,7 +1013,7 @@ struct ProblemRailRow: View {
     }
 
     /// The remedy as one word in the row's 58 pt verb slot: `Request` → `Ask`, else the label's
-    /// first word (`Reveal shots` → `Reveal`); the meta line and the tip keep the label whole.
+    /// first word (`Reveal Shots` → `Reveal`); the meta line and the tip keep the label whole.
     static func verbWord(_ label: String?) -> String {
         guard let label, !label.isEmpty else { return NowWords.retry }
         if label == NowWords.request { return NowWords.ask }

@@ -3889,8 +3889,8 @@ extension OrbPreviewDelegate {
                   "kind \(kind) word '\(word)' hero '\(line)' awake \(content.awake ? 1 : 0) hits \(hits.map(\.name)) minis \(minis.map { "\($0.name)@\(Int($0.rect.minX))" }) ask \(String(format: "%.2f", ask)) foot '\(foot)'")
             let heroTip = orb.previewNotchTooltipAt(NSPoint(x: 200, y: 40))
             let snoozeTip = orb.previewNotchTooltip("snooze:10"), doneTip = orb.previewNotchTooltip("done"), headTip = orb.previewNotchTooltip("ringOpen")
-            let tips = heroTip.hasPrefix(ring) && snoozeTip == "Snooze: rings again in 10 min" && doneTip == "Done: stops the alarm" && headTip == "Alarm · weekdays · Console"
-            check(tips, "ring tooltips: hero = the whole line; Snooze: rings again in 10 min; Done: stops the alarm; head → Alarm · weekdays · Console",
+            let tips = heroTip.hasPrefix(ring) && snoozeTip == "Ring again in 10 min" && doneTip == "Stop the alarm" && headTip == "Alarm · weekdays · Console"
+            check(tips, "ring tooltips: hero = the whole line; Snooze: Ring again in 10 min; Done: Stop the alarm; head → Alarm · weekdays · Console",
                   "hero '\(heroTip)' snooze '\(snoozeTip)' done '\(doneTip)' head '\(headTip)'")
         }
         if let e = ringEarly {
@@ -4360,7 +4360,7 @@ extension OrbPreviewDelegate {
         if let p = chips.firstIndex(of: "problem"), let r = at { beforeProblem = r < p }
         let chipTip = v.previewChipTooltip("recording")
         check((at != nil) == recording && afterMarks && beforeProblem && (!recording || chipTip == RecordingWords.chipTip) && chips.count <= 4,
-              "peek chip `recording` (record.circle, no figure) iff Recording is on, after marks and before problem, ≤ 4 chips; tooltip \"Recording: mic shared, echo guarded\"",
+              "peek chip `recording` (record.circle, no figure) iff Recording is on, after marks and before problem, ≤ 4 chips; tooltip \"Sharing the mic with other apps, which keep their sound\"",
               "chips \(chips) tooltip '\(chipTip)'")
         let foot = orb.previewNotchFootText
         let meter = (env["ORB_NOTCH_METER"] ?? "").split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }

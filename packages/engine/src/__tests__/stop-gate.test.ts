@@ -95,7 +95,7 @@ test("V1 after LC-7: a room refusal kept after the task a drop cut does not take
   const base = { offsetMs: 0, timings: {}, steps: [] };
   engine.lastDelegations = [
     { ...base, id: "d1", liveId: "item_1", request: "jarhead send the quarterly report to Ben", status: "cancelled", summary: Engine.CONNECTION_DROPPED },
-    { ...base, id: "d2", liveId: "item_room_wait", request: "scroll down a bit", status: "cancelled", summary: "not addressed: the session ended before a name came" },
+    { ...base, id: "d2", liveId: "item_room_wait", request: "scroll down a bit", status: "cancelled", summary: "not addressed to Jarhead before the session ended, so it did not run" },
   ];
   const text = engine.continuityFor({ at: w.clock.t - 5000 }, "reconnected");
   assert.match(text, /The drop cut the task that was running \("jarhead send the quarterly report to Ben"\)/);

@@ -90,9 +90,11 @@ test("a helper read builds the list when the app has not sent one; missing grant
     assert.ok(problems(w).includes(Engine.PERMISSION_PROBLEMS.inputMonitoring));
     assert.ok(!problems(w).includes(Engine.PERMISSION_PROBLEMS.accessibility));
     assert.ok(!problems(w).includes(Engine.PERMISSION_PROBLEMS.screenRecording));
-    assert.match(Engine.PERMISSION_PROBLEMS.fullDiskAccess, /EPERM/);
+    assert.match(Engine.PERMISSION_PROBLEMS.fullDiskAccess, /System Settings › Privacy & Security › Full Disk Access/);
     assert.match(Engine.PERMISSION_PROBLEMS.fullDiskAccess, /Full Disk Access/);
-    assert.match(Engine.PERMISSION_PROBLEMS.inputMonitoring, /earlier build/, "the ad-hoc-row hint is on every helper kind");
+    for (const kind of ["accessibility", "screenRecording", "inputMonitoring", "fullDiskAccess"] as const) {
+      assert.match(Engine.PERMISSION_PROBLEMS[kind], /already shows (Jarhead )?on(, | there, )remove it and /, `the ad-hoc-row hint is on every helper kind: ${kind}`);
+    }
     assert.equal(toasts(w).length, 0, "a first read toasts nothing");
   } finally {
     await w.engine.stop();

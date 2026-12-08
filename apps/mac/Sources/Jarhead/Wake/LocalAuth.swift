@@ -73,7 +73,7 @@ enum LocalAuth {
         private let lock = NSLock()
         private var finished = false
 
-        init() { ctx.localizedCancelTitle = "Not now" }
+        init() { ctx.localizedCancelTitle = "Not Now" }
 
         func evaluate(reason: String) async -> Bool {
             var error: NSError?
@@ -147,7 +147,7 @@ enum LocalAuth {
         var errorDescription: String? {
             switch self {
             case .tooShort: return "Use a phrase of at least \(minimumPassphraseWords) words and \(minimumPassphraseLength) letters."
-            case .derivationFailed: return "Could not hash the passphrase (key derivation failed); nothing was saved."
+            case .derivationFailed: return "Jarhead could not save the passphrase, so nothing changed."
             }
         }
     }

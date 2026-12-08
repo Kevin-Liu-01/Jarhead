@@ -119,7 +119,7 @@ struct SweepCheck {
             r.center.appActivated()
             check(await until(2) { r.done }, "back in Jarhead, the parked step re-reads and moves on to the end",
                   "\(String(describing: r.sweep?.stage)) \(r.sweep?.line ?? "")")
-            check(r.sweep?.line.hasPrefix("stopped") == false, "the sweep ends as done, not stopped", r.sweep?.line ?? "")
+            check(r.sweep?.line.hasPrefix("Stopped") == false, "the sweep ends as done, not stopped", r.sweep?.line ?? "")
         }
 
         do {
@@ -166,7 +166,7 @@ struct SweepCheck {
             let (r, _, _) = await parked(denied: [.screenRecording])
             r.state.permissionSweepCancel()
             check(await until(2) { r.done }, "Cancel ends a parked sweep", String(describing: r.sweep?.stage))
-            check(r.sweep?.line.hasPrefix("stopped · ") == true, "and says it stopped", r.sweep?.line ?? "")
+            check(r.sweep?.line.hasPrefix("Stopped with ") == true, "and says it stopped", r.sweep?.line ?? "")
         }
 
         do {

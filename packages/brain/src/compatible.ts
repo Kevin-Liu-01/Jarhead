@@ -344,9 +344,9 @@ export function resolveCompatibleApiKey(input: { baseUrl: string | undefined; ex
   if (!key) return { apiKey: undefined };
   if (target.protocol === "http:" && !isLoopbackHost(target.hostname)) {
     if (isPrivateHost(target.hostname)) {
-      return { apiKey: key, warning: `sending the brain API key over plain http to ${target.hostname}; use https if that server is reachable from outside your network` };
+      return { apiKey: key, warning: `Brain key sent over plain http to ${target.hostname}: Use https if that server is reachable from outside your network.` };
     }
-    return { apiKey: undefined, warning: `refusing to send an API key over plain http to ${target.hostname}; use an https URL (or run the server locally)` };
+    return { apiKey: undefined, warning: `Brain key not sent to ${target.hostname} over plain http: Use an https URL, or run the server on this Mac.` };
   }
   return { apiKey: key };
 }

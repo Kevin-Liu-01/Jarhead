@@ -52,7 +52,7 @@ test("F-AUTO-PROBE cap (audit repro): an explicit Anthropic API brain whose key 
     assert.equal(engine.snapshot().setup.brainResolved, "anthropic-api");
     const t0 = Date.now();
     engine.updateSettings({ brain: "anthropic-api" });
-    const row = /^Anthropic API brain unavailable \(the Anthropic API did not answer the key check within 5 s\); using the OpenAI backend instead$/;
+    const row = /^Anthropic API brain unavailable: the Anthropic API did not answer the key check within 5 s\. Jarhead uses OpenAI instead\.$/;
     const landed = await until(() => engine.typedProblems().some((p) => p.kind === "brain.unavailable" && row.test(p.text)), Engine.BRAIN_PATIENCE_MS + 4000 * RUNNER_SLACK);
     const ms = Date.now() - t0;
     console.log(`[measure] explicit Anthropic API, key check never answered: the Go landed on Responses after ${ms} ms (patience ${Engine.BRAIN_PATIENCE_MS} ms)`);

@@ -118,7 +118,7 @@ test("LC-2: a 20 s mute keeps the one session and its socket; after the unmute t
     assert.equal(socks[0]!.closed, false, "the socket is open");
     assert.equal(engine.snapshot().session?.id, "live_1", "the same session");
     assert.equal(engine.currentPhase, "muted");
-    assert.ok(!toasts(events).includes("connection lost; reconnecting"), `toasts: ${JSON.stringify(toasts(events))}`);
+    assert.ok(!toasts(events).includes("connection lost · reconnecting"), `toasts: ${JSON.stringify(toasts(events))}`);
     assert.equal(engine.snapshot().problems.some((p) => p.kind === "voice.connection"), false, "no voice.connection problem");
 
     // (2) Unmute: the watch starts over at the first tick after it. A socket that stays silent from here is dead.
@@ -134,7 +134,7 @@ test("LC-2: a 20 s mute keeps the one session and its socket; after the unmute t
     assert.ok(socks[0]!.closed, "a socket silent after the unmute was never noticed");
     assert.ok(droppedAfterMs <= Engine.LIVE_SILENCE_MS + 1000, `dropped ${droppedAfterMs} ms after the unmute, over ${Engine.LIVE_SILENCE_MS + 1000}`);
     assert.deepEqual(rows<ClosedRow>(w, "session.closed").map((r) => [r.sessionId, r.reason]), [["live_1", "connection_lost"]]);
-    assert.ok(toasts(events).includes("connection lost; reconnecting"));
+    assert.ok(toasts(events).includes("connection lost · reconnecting"));
 
     // One new session carries the conversation on.
     assert.ok(await until(() => socks.length === 2, 3000), "no reconnect after the real drop");

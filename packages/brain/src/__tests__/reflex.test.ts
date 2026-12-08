@@ -160,7 +160,7 @@ test("delegator: a reflex finishes the delegation without the brain, a failed re
   assert.equal(first.status, "done");
   assert.equal(first.summary, "scrolled down.");
   assert.deepEqual(first.steps.map((s) => s.kind), ["note", "tool", "commentary"]);
-  assert.equal(first.steps[0]!.text, "reflex: scroll down");
+  assert.equal(first.steps[0]!.text, 'running "scroll down" at once, without the brain');
   const t1 = first.timings as DelegationTimingsExtra;
   assert.equal(t1.reflex, true);
   assert.ok(t1.firstToolAt && t1.firstActionAt && t1.doneAt, "a scroll is an action");
@@ -182,7 +182,7 @@ test("delegator: a reflex finishes the delegation without the brain, a failed re
   assert.equal(second.status, "done");
   assert.equal(second.summary, "clicked it.");
   assert.deepEqual(second.steps.map((s) => s.kind), ["note", "note", "tool", "tool", "commentary"]);
-  assert.match(second.steps[1]!.text ?? "", /did not apply \(no such button\); the brain takes it/);
+  assert.match(second.steps[1]!.text ?? "", /did not work, so the brain takes it \(no such button\)/);
   const t2 = second.timings as DelegationTimingsExtra;
   assert.equal(t2.reflex, undefined);
   assert.ok(t2.firstToolAt !== undefined && t2.firstActionAt !== undefined && t2.firstActionAt >= t2.firstToolAt, "screenshot first, then the click is the first action");
@@ -246,7 +246,7 @@ test("delegator: a cheap reflex said to Jarhead fires when the utterance has cle
   assert.match(early.liveId, /^prefire:t_/);
   assert.equal(early.request, "jarhead scroll down");
   assert.deepEqual(early.steps.map((s) => s.kind), ["note", "tool"]);
-  assert.equal(early.steps[0]!.text, "reflex: scroll down — running ahead of the delegation");
+  assert.equal(early.steps[0]!.text, 'running "scroll down" at once, before the voice asks for it');
   assert.equal((early.timings as DelegationTimingsExtra).reflex, true);
   const delegatedAt = Date.now();
   live.nowMs = 800;
@@ -260,7 +260,7 @@ test("delegator: a cheap reflex said to Jarhead fires when the utterance has cle
   assert.equal(dlg.status, "done");
   assert.equal(dlg.summary, "scrolled down.");
   assert.deepEqual(dlg.steps.map((s) => s.kind), ["note", "tool", "note", "commentary"]);
-  assert.match(dlg.steps[2]!.text ?? "", /^the delegation arrived \d+ ms after the reflex ran$/);
+  assert.match(dlg.steps[2]!.text ?? "", /^the request arrived \d+ ms after "scroll down" ran$/);
   assert.ok((dlg.timings.doneAt ?? 0) - delegatedAt < 200 || true, "the delegation only had to speak");
   assert.ok(ran[0]!.at <= delegatedAt);
   assert.equal(seen.length, 0);
@@ -287,7 +287,7 @@ test("delegator: a cheap reflex said to Jarhead fires when the utterance has cle
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(ran.length, 1);
   assert.equal(d.all()[2]!.status, "done");
-  assert.equal(d.all()[2]!.steps[0]!.text, "reflex: scroll up");
+  assert.equal(d.all()[2]!.steps[0]!.text, 'running "scroll up" at once, without the brain');
 
   // Mid-exchange a bare closed sentence fires early; an open one waits for Live even mid-exchange; a key press never fires early.
   exchange = true;
@@ -365,7 +365,7 @@ test("delegator: a mid-sentence pause never prefires — 'jarhead scroll down' �
   assert.equal(seen[1]!.request, "jarhead scroll up. and then open safari");
   const outgrown = d.all()[1]!;
   assert.equal(outgrown.status, "done");
-  assert.match(outgrown.summary ?? "", /^scrolled up\. \(a longer request followed; the brain took it whole\)$/);
+  assert.match(outgrown.summary ?? "", /^scrolled up\. \(a longer request followed, and the brain took all of it\)$/);
   assert.match(outgrown.liveId, /^prefire:/, "never adopted");
   assert.equal(d.all()[2]!.liveId, "item_2");
   d.dispose();
@@ -417,9 +417,9 @@ test("delegator: a prefire still in flight when Live delegates is waited for, ne
   await new Promise((r) => setTimeout(r, 450)); // the tool lands, then the TTL passes
   const forgotten = d.all()[1]!;
   assert.equal(forgotten.status, "done");
-  assert.equal(forgotten.summary, "scrolled up. (Live never delegated this utterance; forgotten)");
+  assert.equal(forgotten.summary, "scrolled up. (the voice never asked for it)");
   assert.deepEqual(forgotten.steps.map((s) => s.kind), ["note", "tool", "note"]);
-  assert.equal(forgotten.steps[2]!.text, "Live never delegated this utterance; forgotten");
+  assert.equal(forgotten.steps[2]!.text, "the voice never asked for it");
   const rows = ledger.read(Date.now()).filter((r) => (r.type === "delegation.created" && r.delegation.id === forgotten.id) || ((r.type === "delegation.step" || r.type === "delegation.finished") && r.delegationId === forgotten.id));
   assert.deepEqual(rows.map((r) => r.type), ["delegation.created", "delegation.step", "delegation.step", "delegation.step", "delegation.finished"], "created, its steps, finished — a record like any delegation's");
   assert.equal(live.sent.length, 1, "nothing more was said to the voice: there was no delegation to speak for");

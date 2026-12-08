@@ -69,7 +69,7 @@ for (const order of ["tick-only", "zone-first", "wake-first"] as const) {
       assert.equal(firedOf(w, id).length, 0, "nothing rings five hours late");
       const problems = engine.snapshot().problems.filter((p) => p.kind === "automation.missed");
       assert.equal(problems.length, 1);
-      assert.deepEqual(problems[0]!.remedy, { label: "Run now", command: { type: "automation.run", id } });
+      assert.deepEqual(problems[0]!.remedy, { label: "Run Now", command: { type: "automation.run", id } });
       assert.equal(engine.automations.table.get(id)!.nextAt, local(2026, 9, 6, 7, 10), "then Tuesday 07:10 in New York");
     } finally {
       await engine.stop();
@@ -266,7 +266,7 @@ test("SL-1: awake, a move east that puts today's 07:10 behind the clock is a mis
     assert.equal(firedOf(w, id).length, 0);
     const problems = engine.snapshot().problems.filter((p) => p.kind === "automation.missed");
     assert.equal(problems.length, 1);
-    assert.match(problems[0]!.text, /missed Wake up 07:10 · the time zone moved/);
+    assert.match(problems[0]!.text, /Missed Wake up at 07:10: the time zone moved/);
     assert.equal(engine.automations.table.get(id)!.nextAt, local(2026, 9, 6, 7, 10));
   } finally {
     await engine.stop();

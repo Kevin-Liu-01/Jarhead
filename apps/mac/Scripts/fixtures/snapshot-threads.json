@@ -179,7 +179,7 @@
         {
           "kind": "permission.fullDiskAccess",
           "text": "Full Disk Access not granted: files outside Desktop, Documents and Downloads are out of reach.",
-          "remedy": { "label": "Open pane", "command": { "type": "request-permission", "which": "fullDiskAccess" } },
+          "remedy": { "label": "Open Pane", "command": { "type": "request-permission", "which": "fullDiskAccess" } },
           "since": 1789243190000
         },
         {

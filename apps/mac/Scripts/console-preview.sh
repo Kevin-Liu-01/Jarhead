@@ -98,7 +98,7 @@
 #   `thread-answer` then Allows the way the strip does: run.log's `send:` line must be
 #   {"type":"thread.answer","threadId":"t_sl4ck00","yes":true} — never say-text, never stop.
 #   `typed-row` is a line Kevin typed (TranscriptItem.source "typed"): keyboard.fill on its row;
-#   PREVIEW_PHASE=asleep shows the composer's "Type to Jarhead… (asleep: press Go)". `agent-pending`
+#   PREVIEW_PHASE=asleep shows the composer's "Press Go, then type to Jarhead…". `agent-pending`
 #   sends a line into the blocked Claude session at 0.5 s (the pending echo at 0.6 opacity under
 #   clock.fill, snapped to -mid.png at 1.0 s) and lands the real turn at 1.6 s (the echo is gone;
 #   `probe-pending` lines say pending 0→1→0). PREVIEW_SETTLE=2.4 for these.

@@ -88,7 +88,7 @@ enum LocalBrainWords {
     /// The Server field's placeholder: the discovered root and server, or where the engine looked.
     static func serverPlaceholder(_ status: LocalServerStatus) -> String {
         if status.reachable, !status.baseUrl.isEmpty { return "\(host(status.baseUrl)) · \(serverName(status))" }
-        return "nothing found (11434, 1234, 8080)"
+        return "nothing on 11434, 1234 or 8080"
     }
 
     /// The Server row is drawn when a pin exists or nothing answered; a found server needs no row.
@@ -102,9 +102,9 @@ enum LocalBrainWords {
     }
 
     /// The one-line status under the picker: "Ollama 0.34.0 · 3 models fit this Mac" /
-    /// "No local server. Open Ollama, then Check." / "Nothing here can call tools."
+    /// "No local server answered, so open Ollama and press Check." / "Nothing here can call tools."
     static func statusLine(_ status: LocalServerStatus) -> String {
-        guard status.reachable else { return "No local server. Open Ollama, then Check." }
+        guard status.reachable else { return "No local server answered, so open Ollama and press Check." }
         if status.pickable.isEmpty { return "Nothing here can call tools." }
         let n = fittingCount(status)
         let models = n == 1 ? "1 model fits" : "\(n) models fit"
@@ -143,14 +143,14 @@ enum LocalBrainWords {
     static let sizeFitCaption = "size · fit"
     static let bestFitTitle = "best fit"
     static let noServerHelp = "No local server answered"
-    static func menuHelp(_ status: LocalServerStatus) -> String { "Pick a model on \(serverName(status)); Automatic lets the engine choose" }
+    static func menuHelp(_ status: LocalServerStatus) -> String { "Pick a model on \(serverName(status)), or let Automatic choose one" }
     static func onServerHead(_ status: LocalServerStatus) -> String { "On \(serverName(status))" }
     static func canCallTools(_ n: Int) -> String { n == 1 ? "1 can call tools" : "\(n) can call tools" }
-    static func bestFitMeta(_ status: LocalServerStatus) -> String { "the engine picks for this Mac · \(gigabytes(status.ramBytes))" }
+    static func bestFitMeta(_ status: LocalServerStatus) -> String { "picked for this Mac · \(gigabytes(status.ramBytes))" }
     static func notOn(_ status: LocalServerStatus) -> String { "not on \(serverName(status))" }
-    static let noToolsFoot = "cannot call tools (the hands need them), so it is listed and greyed"
-    static let bestFitFoot = "The engine picks the best model that fits this Mac and moves when a better one lands."
-    static let savedFoot = "Saved, but the server does not list it now. Pull it again or pick another."
+    static let noToolsFoot = "cannot call tools, which the hands need, so it is greyed out"
+    static let bestFitFoot = "Jarhead picks the best model that fits this Mac and moves when a better one lands."
+    static let savedFoot = "The server no longer lists this saved model, so pull it again or pick another."
 
     private static func model(_ id: String, _ status: LocalServerStatus) -> LocalModel? { status.models.first { $0.id == id } }
 
@@ -271,8 +271,8 @@ enum LocalBrainWords {
         if !m.hasTools { return "\(id) \(noToolsFoot)." }
         switch m.fit {
         case .good: return "\(id) · \(size) fits a \(ram) Mac."
-        case .tight: return "\(id) · \(size) is tight on a \(ram) Mac: slow first token, swaps under load."
-        case .no: return "\(id) · \(size) is too big for a \(ram) Mac: it will not load."
+        case .tight: return "\(id) · \(size) is tight on a \(ram) Mac, so the first token is slow and it swaps under load."
+        case .no: return "\(id) · \(size) is too big for a \(ram) Mac, so it will not load."
         case .unknown: return "\(id) · the server does not say its size."
         }
     }
@@ -331,7 +331,7 @@ struct LocalServerRow: View {
     var body: some View {
         TextField(LocalBrainWords.serverPlaceholder(status), text: $text)
             .consoleField(mono: true, height: height, focused: focused)
-            .consoleHelp("Leave empty to find Ollama, LM Studio or llama.cpp on this Mac; paste a root to pin one")
+            .consoleHelp("Leave empty to find Ollama, LM Studio or llama.cpp, or paste a root to pin one")
             .accessibilityLabel("Local server root")
     }
 }
@@ -415,7 +415,7 @@ struct DataPathsSection: View {
         RailSection("Leaves the Mac") {
             VStack(spacing: 0) {
                 if paths.isEmpty {
-                    Text("Not read yet.").font(ConsoleTheme.sans(12)).foregroundStyle(ConsoleTheme.fg3).frame(height: 22)
+                    Text("Not checked yet.").font(ConsoleTheme.sans(12)).foregroundStyle(ConsoleTheme.fg3).frame(height: 22)
                         .transition(.opacity)
                 }
                 ForEach(paths) { path in

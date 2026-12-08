@@ -58,16 +58,16 @@ enum MemoryWords {
     static let clearSearch = "Clear the filter"
     static let reading = "Reading…"
     static let restore = "Restore"
-    static let restoreArchivedHelp = "Back from Archived, so Jarhead uses it again"
-    static let restoreForgottenHelp = "Back from Forgotten, so Jarhead uses it again"
+    static let restoreArchivedHelp = "Bring it back from Archived so Jarhead uses it again"
+    static let restoreForgottenHelp = "Bring it back from Forgotten so Jarhead uses it again"
     static let edit = "Edit"
     static let kind = "Kind"
     static let forget = "Forget"
     static let editPlaceholder = "One sentence about you"
-    static let editHelp = "Return keeps the change, Esc cancels"
+    static let editHelp = "Return keeps the change and Esc cancels it"
     static let editLabel = "Memory text"
     static let nothingUsed = "Nothing used yet."
-    static func usedNotListed(_ n: Int) -> String { "Used \(n); the rows are not on the daemon's list." }
+    static func usedNotListed(_ n: Int) -> String { n == 1 ? "Used 1, but the list no longer has it." : "Used \(n), but the list no longer has them." }
     static let opensSettings = "Opens Settings › Memory"
     static let live = "live"
     static let importance = "importance"
@@ -208,8 +208,8 @@ struct MemoryRailList: View {
         case app, daemon
         var line: String {
             switch self {
-            case .app: return "Memory is not wired in this build."
-            case .daemon: return "The daemon did not answer; it may predate memory."
+            case .app: return "Memory is not available in this build."
+            case .daemon: return "No answer came back, so the running Jarhead may not have memory yet."
             }
         }
     }
@@ -620,7 +620,7 @@ struct MemoryUsedList: View {
             loading = false
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Memory used this turn: \(items.count)")
+        .accessibilityLabel("Memory used in the last request: \(items.count)")
     }
 
     /// The row's primary: Settings › Memory (the link that did not exist).

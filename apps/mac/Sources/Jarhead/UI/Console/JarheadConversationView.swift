@@ -51,7 +51,7 @@ struct JarheadConversationPane: View, Equatable {
                 switch view {
                 case .conversation:
                     StreamFeed(entries: entries, modeKey: "jarhead:\(chain.id)",
-                               emptyState: StreamEmptyState(text: loading ? "Reading…" : "Nothing recorded.", loading: loading),
+                               emptyState: StreamEmptyState(text: loading ? "Reading…" : "Nothing was recorded in this conversation.", loading: loading),
                                scrollToId: scrollTarget.flatMap { JarheadConversationPane.scrollTo(at: $0, in: entries) })
                         .transition(Motion.swap)
                 case .log:
@@ -112,7 +112,7 @@ private struct JarheadConversationHeader: View {
     let close: () -> Void
     let restore: () -> Void
 
-    private var title: String { chain.displayTitle.isEmpty ? "—" : chain.displayTitle }
+    private var title: String { chain.displayTitle.isEmpty ? JarheadConversationWords.nothingHeard : chain.displayTitle }
 
     /// "in the Trash" / "archived" — where the conversation sits, with the way back beside it.
     private var placed: (symbol: String, word: String)? {
@@ -335,7 +335,7 @@ enum JarheadLog {
                 // The row's `status` is a ThreadStatus (starting, the waits, paused) that the loose
                 // LedgerRow decodes as a DelegationStatus and loses, and its `detail` has no field:
                 // one line per change, unnamed, until the mirror carries them (an open issue).
-                add("thread", "\(threadName()) · status", .meter)
+                add("thread", "\(threadName()) · status changed", .meter)
             case "thread.said":
                 add("thread", "\(threadName()): \(row.text ?? "")", .jarhead)
             case "thread.ended":
@@ -369,12 +369,12 @@ enum JarheadLog {
                 if let cancelled = row.cancelled { text += " · cancelled \(ConsoleFormat.shortId(cancelled))" }
                 add("stop", text, .meter)
             case "heard":
-                add("kevin", row.item?.text ?? "", .kevin)
+                add("you", row.item?.text ?? "", .kevin)
             case "said":
                 add("jarhead", row.item?.text ?? "", .jarhead)
             case "delegation.created":
                 if let d = row.delegation {
-                    add("delegate", "\(ConsoleFormat.shortId(d.id)) · \(ConversationFormat.oneLine(d.request))")
+                    add("task", "\(ConsoleFormat.shortId(d.id)) · \(ConversationFormat.oneLine(d.request))")
                 }
             case "delegation.step":
                 guard let step = row.step else { break }
@@ -408,7 +408,7 @@ enum JarheadLog {
             case "delegation.finished":
                 var parts = [ConsoleFormat.shortId(row.delegationId), row.status?.rawValue ?? "done"]
                 if let summary = row.summary, !summary.isEmpty { parts.append(ConversationFormat.oneLine(summary, max: 200)) }
-                add("delegate", parts.joined(separator: " · "), row.status == .failed ? .problem : .normal)
+                add("task", parts.joined(separator: " · "), row.status == .failed ? .problem : .normal)
             case "problem":
                 add("problem", row.text ?? "problem", .problem)
             case "agent":
@@ -448,7 +448,7 @@ private struct JarheadLogView: View {
     var body: some View {
         ZStack {
             if lines.isEmpty {
-                ConsoleEmpty(loading ? "Reading…" : "Nothing recorded.") {
+                ConsoleEmpty(loading ? "Reading…" : "Nothing was recorded in this conversation.") {
                     if loading { ConsoleGlyphs(cols: 16, rows: 2) }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -492,7 +492,7 @@ private struct JarheadLogView: View {
     }
 }
 
-/// `14:03:22  kevin     what is the auth session doing` — three mono columns.
+/// `14:03:22  you       what is the auth session doing` — three mono columns.
 private struct JarheadLogRow: View {
     let line: JarheadLogLine
 

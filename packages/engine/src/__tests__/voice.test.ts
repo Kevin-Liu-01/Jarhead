@@ -9,7 +9,7 @@ import { FakeLive, delegate, nextUtterance, rows, settle, world } from "./world.
  * `# Language` (English, the accent one fragment), `# Kevin, in brief`, `# Continuity`;
  * the started row and the snapshot say what a session speaks with; a pick while awake
  * is heard at the next wake (session.update cannot change a voice) — the toast names
- * the pick and the verb, `Marin 🇬🇧 at the next wake · Switch now` — unless Kevin presses
+ * the pick and the verb, `Marin 🇬🇧 at the next wake · Switch Now` — unless Kevin presses
  * Switch now (`voice.reopen`: pause, then a resume with the new voice and the "voice
  * change" continuity, whose last line has the new voice say "<Name> here." — never while
  * work runs) or asks aloud ("switch voice to marin": the `set_voice` reflex, the only
@@ -64,7 +64,7 @@ test("wake: ballad, English with a British accent; # Personality before # Langua
   }
 });
 
-test("a pick while asleep opens nothing; a pick while awake opens no new session and toasts 'Verse 🇬🇧 at the next wake · Switch now' while the snapshot still names the session's voice", async () => {
+test("a pick while asleep opens nothing; a pick while awake opens no new session and toasts 'Verse 🇬🇧 at the next wake · Switch Now' while the snapshot still names the session's voice", async () => {
   const w = world();
   const { engine, live, lives, events } = w;
   try {
@@ -81,7 +81,7 @@ test("a pick while asleep opens nothing; a pick while awake opens no new session
     events.length = 0;
     engine.updateSettings({ voice: "verse", accent: "british" });
     assert.equal(lives.length, 1, "no new paid session on a pick");
-    assert.ok(events.some((e) => e.type === "toast" && e.text === "Verse 🇬🇧 at the next wake · Switch now"), `the toast names the pick, its flag and the verb: ${JSON.stringify(events.filter((e) => e.type === "toast"))}`);
+    assert.ok(events.some((e) => e.type === "toast" && e.text === "Verse 🇬🇧 at the next wake · Switch Now"), `the toast names the pick, its flag and the verb: ${JSON.stringify(events.filter((e) => e.type === "toast"))}`);
     assert.equal(engine.snapshot().session?.voice, "marin", "the open session still speaks with what it started with");
     assert.equal(engine.snapshot().session?.accent, "british");
     assert.equal(engine.snapshot().settings.voice, "verse");
@@ -93,7 +93,7 @@ test("a pick while asleep opens nothing; a pick while awake opens no new session
     // No accent: the line carries no flag.
     events.length = 0;
     engine.updateSettings({ voice: "cedar", accent: "none" });
-    assert.ok(events.some((e) => e.type === "toast" && e.text === "Cedar at the next wake · Switch now"));
+    assert.ok(events.some((e) => e.type === "toast" && e.text === "Cedar at the next wake · Switch Now"));
   } finally {
     await engine.stop();
   }
@@ -285,7 +285,7 @@ test("set_voice reflex, busy: while a delegation runs the setting is written, no
     assert.equal(rows<Pause>(w, "pause").length, 0);
     assert.equal(engine.snapshot().session?.voice, "ballad", "the open session still speaks with what it started with");
     assert.ok(live.instructions.some((i) => /Jarhead already answered it: "Marin at the next wake\." Say that to Kevin, in these words, and wait\./.test(i)), `the current voice says when: ${JSON.stringify(live.instructions.slice(-2))}`);
-    assert.ok(events.some((e) => e.type === "toast" && e.text === "Marin 🇬🇧 at the next wake · Switch now"), "busy: the pick toast stands, Switch now is the verb once the work ends");
+    assert.ok(events.some((e) => e.type === "toast" && e.text === "Marin 🇬🇧 at the next wake · Switch Now"), "busy: the pick toast stands, Switch now is the verb once the work ends");
     // The work ends; the pick still waits — Kevin's Switch now (voice.reopen) hears it.
     brain.resolve?.({ status: "done", summary: "found it" });
     await settle();

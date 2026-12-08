@@ -801,7 +801,7 @@ export class MemoryBridge {
       case "memory.run": {
         if (!this.opts.enabled()) return "memory is off · turn it on in Settings first";
         const queued = this.queueRecent();
-        if (!quiet) return queued ? `queued ${queued} conversation(s) · read once the session is closed` : "nothing new to read";
+        if (!quiet) return queued ? `queued ${queued} ${queued === 1 ? "conversation" : "conversations"} · read once the session is closed` : "nothing new to read";
         if (!queued && this.pending.size === 0) return "nothing new to read";
         // Kevin pressed Learn now: the oldest queued conversation is read now (its line gate skipped), the rest at the quiet ticks.
         const before = this.lastRunAt;

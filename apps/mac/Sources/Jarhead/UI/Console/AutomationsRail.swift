@@ -31,14 +31,14 @@ enum AutomationWords {
     static let skip = "Skip"
     static let pause = "Pause"
     static let resume = "Resume"
-    static let runNow = "Run now"
+    static let runNow = "Run Now"
     static let rename = "Rename"
     static let moveToTrash = "Move to Trash"
     static let restore = "Restore"
     static let open = "Open"
     static let edit = "Edit"
     static let save = "Save"
-    static let addRecipe = "Add recipe…"
+    static let addRecipe = "Add Recipe…"
     static func more(_ n: Int) -> String { "+\(n)" }
     static func snoozeMinutes(_ n: Int) -> String { "\(n) min" }
     static let snoozeSteps = [5, 10, 30]
@@ -55,7 +55,7 @@ enum AutomationWords {
     static func cooldown(_ s: Int) -> String { "cooldown \(s) s" }
     static let neverOverwrites = "never overwrites"
     static let onlyInFront = "only while it is in front"
-    static let rejudged = "re-judged every fire"
+    static let rejudged = "checked every fire"
     // the words a row's meta and value use
     static let today = "today"
     static let tomorrow = "tomorrow"
@@ -87,7 +87,7 @@ enum AutomationWords {
     static let enabledRow = "Automations"
     static let enabledHint = "fire while asleep"
     static let whileAsleep = "While asleep"
-    static let tierHint = "the run tier · wake brain is billed"
+    static let tierHint = "Only wake brain is billed."
     static let quietHours = "Quiet hours"
     static let quietHint = "alarms still ring"
     static let quietOff = "Off"
@@ -96,15 +96,15 @@ enum AutomationWords {
     static let minutesUnit = "min"
     static let brainMinutesRow = "Brain minutes"
     static let perDayUnit = "/day"
-    static let brainHint = "billed · per automation"
+    static let brainHint = "Each automation may bill this much a day."
     static let recipes = "Recipes"
-    static let recipesFigure = "re-judged every fire"
-    static let asksHint = "a recipe the shell gate would ask about is listed, never armed"
+    static let recipesFigure = "checked every fire"
+    static let asksHint = "A recipe that needs a yes to run is listed but cannot be armed."
     static let openAtLogin = "Open at login"
     static let openAtLoginHint = "back after a reboot"
     static let recipeName = "name"
     static let recipeCommand = "command"
-    static func approve(_ name: String) -> String { "Approve “\(name)” to run unattended" }
+    static func approve(_ name: String) -> String { "Approve “\(name)” to Run Unattended" }
     static let keep = "Keep as is"
     static let keepName = "Keep the name"
     static func approved(_ day: String) -> String { "approved \(day)" }
@@ -114,7 +114,7 @@ enum AutomationWords {
     static let nameField = "name"
     static let whenField = "weekdays 09:00 · in 12 min · tomorrow 07:10"
     static let doesField = "Does"
-    static let whenRule = "When, in the voice's words: a clock, weekdays · daily · weekends, tomorrow, in 12 min, every 2 h"
+    static let whenRule = "When, in plain words, like weekdays 09:00, in 12 min or every 2 h"
     // the echo line the Add… form reads back from Kevin's own words (the brain's echo lives in core)
     static let echoRing = "ring"
     /// The second press of a confirm-tier kind: the word becomes the deed, the question above it is the yes.
@@ -142,7 +142,7 @@ enum AutomationWords {
     // a11y
     static func row(_ name: String, _ kind: String, _ state: String) -> String { "\(kind) \(name), \(state)" }
     static func ring(_ line: String) -> String { "Ringing: \(line)" }
-    static let dismissRing = "Done: stops the ring"
+    static let dismissRing = "Stop the ring"
     static let enabledLabel = "Automations on or off"
     static let loginLabel = "Open Jarhead at login"
     static let snoozeLabel = "Snooze minutes"

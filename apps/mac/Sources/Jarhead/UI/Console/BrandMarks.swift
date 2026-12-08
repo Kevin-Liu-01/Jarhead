@@ -61,7 +61,7 @@ struct BrandMark: View {
             .frame(width: 20, height: 20)
             .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 5 }
             .alignmentGuide(.lastTextBaseline) { d in d[.bottom] - 5 }
-            .accessibilityLabel(quiet ? "\(tool.label), over" : tool.label)
+            .accessibilityLabel(quiet ? "\(tool.label), ended" : tool.label)
     }
 
     @ViewBuilder
@@ -460,7 +460,7 @@ struct JarheadMark: View {
         .frame(width: 20, height: 20)
         .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 5 }
         .alignmentGuide(.lastTextBaseline) { d in d[.bottom] - 5 }
-        .accessibilityLabel(quiet ? "Jarhead, over" : "Jarhead")
+        .accessibilityLabel(quiet ? "Jarhead, ended" : "Jarhead")
     }
 }
 

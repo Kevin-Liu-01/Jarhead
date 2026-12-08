@@ -39,7 +39,7 @@ enum ThreadEntries {
             guard let status = e.status else { return nil }
             let meta = ConsoleTheme.delegation(status)
             return .system(SystemEntry(id: "tstat:\(e.seq)", at: e.timings?.doneAt ?? e.timings?.delegatedAt ?? 0, symbol: meta.symbol,
-                                       text: "delegation · \(meta.label)", mono: ConsoleFormat.shortId(e.delegationId), trailing: e.summary,
+                                       text: "task · \(meta.label)", mono: ConsoleFormat.shortId(e.delegationId), trailing: e.summary,
                                        tone: status == .failed ? .problem : .normal))
         default:
             return nil

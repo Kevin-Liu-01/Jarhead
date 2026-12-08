@@ -119,15 +119,15 @@ enum ConsoleTheme {
 
     static func phase(_ p: Phase) -> PhaseMeta {
         switch p {
-        case .asleep: return PhaseMeta(label: "Asleep", color: asleep, hint: "No live session. Nothing billed.")
-        case .connecting: return PhaseMeta(label: "Connecting", color: connecting, hint: "Opening the live session.")
-        case .listening: return PhaseMeta(label: "Listening", color: listening, hint: "Mic is hot.")
+        case .asleep: return PhaseMeta(label: "Asleep", color: asleep, hint: "There is no live session, so nothing is billed.")
+        case .connecting: return PhaseMeta(label: "Connecting", color: connecting, hint: "Jarhead is opening a live session.")
+        case .listening: return PhaseMeta(label: "Listening", color: listening, hint: "Jarhead is listening.")
         case .speaking: return PhaseMeta(label: "Speaking", color: speaking, hint: "Jarhead is talking.")
         case .thinking: return PhaseMeta(label: "Thinking", color: thinking, hint: "The brain is working.")
-        case .acting: return PhaseMeta(label: "Acting", color: acting, hint: "Jarhead is using the computer.")
-        case .muted: return PhaseMeta(label: "Muted", color: muted, hint: "Mic muted. Session open.")
-        case .paused: return PhaseMeta(label: "Paused", color: titanium, hint: "Paused. Session closed, meter stopped; Go resumes with the context.")
-        case .error: return PhaseMeta(label: "Error", color: error, hint: "Something broke. See problems.")
+        case .acting: return PhaseMeta(label: "Acting", color: acting, hint: "Jarhead is using your Mac.")
+        case .muted: return PhaseMeta(label: "Muted", color: muted, hint: "The mic is muted, and the session stays open.")
+        case .paused: return PhaseMeta(label: "Paused", color: titanium, hint: "The session is closed and nothing is billed. Go picks up where you left off.")
+        case .error: return PhaseMeta(label: "Error", color: error, hint: "Something went wrong. Problems has the details.")
         }
     }
 
@@ -347,11 +347,11 @@ enum ConsoleTheme {
 
     /// The honest framing: the budget CAPS what memory costs a turn; the saving is Kevin never
     /// re-explaining himself. The two figures are the protocol's BRAIN_MEMORY_TOKENS / VOICE_MEMORY_TOKENS.
-    static let memoryBudgetHint = "Capped at 250 brain · 120 voice tokens a turn. The saving is never re-explaining yourself."
+    static let memoryBudgetHint = "Memory adds at most 250 tokens to each task and 120 when a session starts."
     /// Every Forget in the Console says the same thing; no control offers a deletion verb.
-    static let memoryForgetHint = "Forget hides it from Jarhead; Jarhead's own record keeps it (nothing is deleted)."
+    static let memoryForgetHint = "Forget hides it from Jarhead, and nothing is deleted."
     /// Settings › Audio: the promise, and when a pick is heard (design13: awake, Switch now; asleep, the next Go).
-    static let languageHint = "English · awake, Switch now · asleep, the next Go"
+    static let languageHint = "Jarhead always speaks English, and you hear a new voice at Switch Now or the next Go."
 
     /// Every brain the contract knows, so whatever the daemon runs is a valid pick.
     static let brains: [BrainKind] = BrainKind.allCases
@@ -438,7 +438,7 @@ enum ConsoleTheme {
         case .listening:
             let phrase = phrases.first { !$0.trimmingCharacters(in: .whitespaces).isEmpty } ?? "the wake word"
             // Paused: the word resumes without authentication (WakeGate.isPaused); say so, and name the button.
-            if paused { return GateMeta(symbol: "ear.fill", color: listening, label: "paused · say “\(phrase)” or press Go") }
+            if paused { return GateMeta(symbol: "ear.fill", color: listening, label: "Say “\(phrase)” or press Go to resume") }
             return GateMeta(symbol: "ear.fill", color: listening, label: "Listening for “\(phrase)”" + (auth == .none ? GateWords.noAuth() : ""))
         case .heard:
             return GateMeta(symbol: "waveform.circle.fill", color: acting, label: "Heard you")

@@ -137,7 +137,7 @@ final class DaemonProcess {
         }
         if let own {
             log("[app] \(why); killing daemon pid \(own) and respawning")
-            setDetail("daemon unresponsive; restarting")
+            setDetail("restarting the daemon")
             kill(own, SIGKILL)
             return true
         }

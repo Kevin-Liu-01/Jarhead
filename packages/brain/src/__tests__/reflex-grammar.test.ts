@@ -323,7 +323,7 @@ test("delegator: a `refuse` reason records the delegation and finishes it as can
   assert.deepEqual(ran, []);
   assert.equal(d.all()[0]!.status, "cancelled");
   assert.equal(d.all()[0]!.summary, "paused");
-  assert.ok(d.all()[0]!.steps.some((s) => s.text === "not run: paused"));
+  assert.ok(d.all()[0]!.steps.some((s) => s.text === "not run while paused"));
 
   refuse = undefined;
   earDid = true;

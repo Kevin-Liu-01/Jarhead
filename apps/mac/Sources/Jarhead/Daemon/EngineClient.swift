@@ -125,7 +125,7 @@ final class EngineClient: @unchecked Sendable {
     static let daemonProblemAtStartAfter: TimeInterval = 8
     /// After a reconnect, a daemon reporting asleep inside this window gets one `go` when a session was open before the drop.
     static let autoResumeWindow: TimeInterval = 10
-    static let daemonProblemText = "The engine is not answering; Jarhead cannot hear or act until it is back"
+    static let daemonProblemText = "Jarhead cannot hear or act until the daemon answers again"
 
     private var pingTimer: DispatchSourceTimer?
     /// Pings sent on this connection and not yet answered, oldest first. On `net`.
@@ -177,8 +177,8 @@ final class EngineClient: @unchecked Sendable {
     /// How long after a hello the outbox waits for the daemon's first snapshot (server.ts sends one right after its
     /// hello). None by then: what was queued goes, except what would open a session, which is refused with these.
     static let outboxSnapshotWait: TimeInterval = 3
-    static let notJudgedRefusedText = "Not started. The daemon has not sent its state yet."
-    static let notJudgedNotSentText = "Not sent. The daemon has not sent its state yet."
+    static let notJudgedRefusedText = "Nothing started because the daemon is not ready yet."
+    static let notJudgedNotSentText = "The line was not sent because the daemon is not ready yet."
 
     /// This connection's hello named another contract, or none. Set at every hello. On `net`.
     private var helloSkew = false

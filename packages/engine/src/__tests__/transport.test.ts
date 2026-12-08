@@ -729,7 +729,7 @@ test("a socket that closes before session.started is one failed start, not a rec
     assert.equal(engine.transportState, "asleep");
     assert.equal(engine.snapshot().session, undefined);
     assert.equal(engine.snapshot().problems.length, 1);
-    assert.match(engine.snapshot().problems[0]?.text ?? "", /could not start a Live session: live socket closed before start/);
+    assert.match(engine.snapshot().problems[0]?.text ?? "", /Voice session failed to start: live socket closed before start/);
     assert.ok(!events.some((e) => e.type === "toast" && /reconnecting/.test(e.text)), "a refused socket is not a lost connection");
     await settle(700);
     assert.equal(lives.length, 1, "no reconnect every 500 ms");

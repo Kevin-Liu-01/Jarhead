@@ -9,9 +9,9 @@ public enum ComposerWords {
     /// unless typed lines wake, and the placeholder says which — a typed line under
     /// `typedWakes` opens a paid session.
     public static func placeholder(phase: Phase, paused: Bool, typedWakes: Bool) -> String {
-        if paused || phase == .paused { return "Paused: press Go or type to resume" }
+        if paused || phase == .paused { return "Type or press Go to resume" }
         if AppState.inSessionPhases.contains(phase) || phase == .connecting { return "Say something…" }
-        return typedWakes ? "Type to wake Jarhead…" : "Type to Jarhead… (asleep: press Go)"
+        return typedWakes ? "Type to wake Jarhead…" : "Press Go, then type to Jarhead…"
     }
 
     /// Whether a submitted line stays in the field: asleep (or in error) with typed wakes off,

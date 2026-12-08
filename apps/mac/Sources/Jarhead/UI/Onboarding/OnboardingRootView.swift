@@ -31,9 +31,9 @@ enum OnboardingWords {
     // the Permissions step's two folds
     static let requiredFold = "setup.permissions.required"
     static let moreFold = "setup.permissions.more"
-    static let requiredHead = "required"
-    static let moreHead = "more it can use"
-    static let saveAndCheck = "Save & check"
+    static let requiredHead = "Required"
+    static let moreHead = "Optional"
+    static let saveAndCheck = "Save & Check"
     static let apply = "Apply"
     static let set = "Set"
     static let keyOnFile = "on file"
@@ -45,10 +45,10 @@ enum OnboardingWords {
     static let nameRow = "Your name"
     static let nameLabel = "Your name"
     static let namePlaceholder = "your name"
-    static let nameHint = "What Jarhead calls you. Leave it empty to use this Mac's account name."
+    static let nameHint = "Jarhead calls you by this name. Leave it empty to use this Mac's account name."
     // Voice: the key answered but the Live model probe came back 404 (SetupStatus.openaiKey = noLiveModel).
-    static let noLiveModel = "Key works, but GPT-Live-1 is not on it"
-    static func noLiveModelRemedy(_ model: String) -> String { "Enable \(model) on the OpenAI project this key belongs to, or paste a key from one that has it, then Save & check." }
+    static let noLiveModel = "The key works, but its OpenAI project needs GPT-Live-1 turned on"
+    static func noLiveModelRemedy(_ model: String) -> String { "Turn \(model) on for that project, or paste a key from a project that has it, then Save & Check." }
 }
 
 /// A key on the left, a control on the right, at the wizard's key width — `ConsoleFormRow` with
@@ -222,7 +222,7 @@ private struct OnboardingRailRow: View {
 // MARK: - Footer
 
 /// 56pt: Back (ghost, absent on Welcome), the step count, Continue — the one
-/// accent-filled button in the window. It reads "Save & continue" while the step
+/// accent-filled button in the window. It reads "Save & Continue" while the step
 /// holds edits it has not sent (they go out before the step changes), and
 /// "Finish" on the last step.
 struct OnboardingFooter: View, Equatable {
@@ -235,7 +235,7 @@ struct OnboardingFooter: View, Equatable {
 
     private var nextTitle: String {
         if step == .done { return "Finish" }
-        return dirty ? "Save & continue" : "Continue"
+        return dirty ? "Save & Continue" : "Continue"
     }
 
     var body: some View {

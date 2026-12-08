@@ -315,7 +315,7 @@ test("threads: the split line is spoken once and counts as the voiced tool; a fi
   assert.equal(parent.status, "running", "the brain is done but a hand is not: the delegation drains, still open");
   assert.equal(d.draining?.id, parent.id);
   assert.equal(d.active?.id, parent.id, "active = running ?? draining");
-  assert.ok(parent.steps.some((s) => s.kind === "note" && /the brain is done; 1 hand still working; draining/.test(s.text ?? "")), parent.steps.map((s) => s.text).join(" | "));
+  assert.ok(parent.steps.some((s) => s.kind === "note" && /the brain is done, and 1 thread is still working/.test(s.text ?? "")), parent.steps.map((s) => s.text).join(" | "));
   const t = parent.timings as DelegationTimingsExtra;
   assert.equal(t.firstActionAt, parent.steps.find((s) => s.tool?.name === "open_app")!.at, "the main brain's open_app is the first action; thread_start is a silent tool");
   assert.deepEqual(t.toolRoundTripMs, [9, 12, 40]);
@@ -430,7 +430,7 @@ test("threads: a new request parks the running parent as draining instead of can
   assert.equal(d.active?.id, d.all()[1]!.id, "the new request runs");
   assert.equal(d.draining?.id, parentId, "the parent drains");
   assert.equal(d.all()[0]!.status, "running", "still open on the timeline");
-  assert.ok(d.all()[0]!.steps.some((s) => s.kind === "note" && /Kevin asked something else; the threads carry on; draining/.test(s.text ?? "")));
+  assert.ok(d.all()[0]!.steps.some((s) => s.kind === "note" && /Kevin asked something else, and the threads carry on/.test(s.text ?? "")));
   assert.equal(pool.drains.length, 1);
   assert.equal(pool.drains[0]!.aborted, false, "the supersede did not abort the drain: only a cut verb ends threads");
   // The thread's line still lands on the parked parent.
@@ -454,7 +454,7 @@ test("threads: a new request parks the running parent as draining instead of can
   assert.equal(relay.status, "done");
   assert.equal(relay.summary, "relayed the yes to Slack");
   assert.equal(relay.request, "yes");
-  assert.ok(relay.steps.some((s) => s.thread === "Slack" && /yes for Slack's question/.test(s.text ?? "")));
+  assert.ok(relay.steps.some((s) => s.thread === "Slack" && /said yes to Slack's question/.test(s.text ?? "")));
   assert.equal(confirmations.consume("click_element", { name: "Send" }), true, "the yes was armed on the root for the thread's exact action");
   pool.floor = undefined;
 
@@ -571,7 +571,7 @@ test("sleep cue: a dismissal through Live goes to onSleep with Kevin's words, be
   assert.equal(cue.summary, "going to sleep");
   assert.equal(cue.request, "Jarhead, go to sleep.");
   assert.equal((cue.timings as DelegationTimingsExtra).reflex, true, "grammar-answered, like a reflex");
-  assert.ok(cue.steps.some((s) => s.kind === "note" && /sleep cue: "Jarhead, go to sleep\."/.test(s.text ?? "")));
+  assert.ok(cue.steps.some((s) => s.kind === "note" && /^heard "Jarhead, go to sleep\.", so Jarhead goes to sleep$/.test(s.text ?? "")));
   // The engine's cut, not a supersede, ended the running task.
   assert.equal(d.all()[0]!.status, "cancelled");
   assert.equal(d.all()[0]!.summary, "going to sleep");
@@ -768,7 +768,7 @@ test("threads: park over park — a second parent parked while an older one drai
   pool.drains[1]!.resolve();
   await tick();
   assert.equal(d.all()[1]!.status, "cancelled", "B's own turn was cut by the third request; the record says so");
-  assert.equal(d.all()[1]!.summary, "Kevin asked something else; the threads carried on");
+  assert.equal(d.all()[1]!.summary, "Kevin asked something else, and the threads carried on");
   assert.deepEqual(spoken(), ["Spotify alongside.", "A done.", "Slack alongside.", "Spotify: playing Focus.", "Three o'clock.", "Slack: sent."], "every finish line once, none lost");
   assert.equal(d.active, undefined);
   assert.equal(d.draining, undefined);
@@ -886,7 +886,7 @@ test("parkRunning: parking a running turn by hand ends it — the turn's signal 
   assert.equal(cancels, 1, "…and the brain's cancel awaited");
   assert.equal(d.draining?.id, id);
   assert.equal(d.active?.id, id, "nothing runs; it drains");
-  assert.ok(d.all()[0]!.steps.some((s) => s.kind === "note" && s.text === "the engine ended the turn; draining"));
+  assert.ok(d.all()[0]!.steps.some((s) => s.kind === "note" && s.text === "the engine ended the turn"));
   // The brain reports late: discarded — not spoken, not the record's summary.
   holds[0]!({ status: "done", summary: "The brain's summary." });
   await tick();
@@ -1252,7 +1252,7 @@ test("threads (overflow, Settings.threadOverflow = 'spawn'): a request naming an
   const aside = d.all().find((x) => x.liveId === "item_3")!;
   assert.equal(aside.status, "done");
   assert.equal(aside.summary, "Mail alongside");
-  assert.ok(aside.steps.some((s) => s.kind === "note" && /overflow: the request names Mail/.test(s.text ?? "")));
+  assert.ok(aside.steps.some((s) => s.kind === "note" && /^the request names Mail, which the running task has not touched, so Mail gets a thread of its own/.test(s.text ?? "")));
   // A correction that names another app is the running task's, not a thread: it supersedes as any request does.
   say("no, in chrome", 9000, "item_4");
   await tick();

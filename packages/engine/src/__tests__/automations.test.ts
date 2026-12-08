@@ -293,8 +293,8 @@ test("mac-slept-gap: the clock jumps two hours — an alarm due at +10 min is mi
     assert.match(row.lastDetail ?? "", /^missed .* · the Mac slept$/);
     const problems = engine.snapshot().problems.filter((p) => p.kind === "automation.missed");
     assert.equal(problems.length, 1);
-    assert.match(problems[0]!.text, /missed early .* · the Mac slept/);
-    assert.deepEqual(problems[0]!.remedy, { label: "Run now", command: { type: "automation.run", id: early.id } });
+    assert.match(problems[0]!.text, /Missed early at .*: the Mac slept/);
+    assert.deepEqual(problems[0]!.remedy, { label: "Run Now", command: { type: "automation.run", id: early.id } });
   } finally {
     await engine.stop();
   }
@@ -982,7 +982,7 @@ test("automation.set from the wire stamps who sent it: by: \"cli\" → createdBy
     const refusal = events.find((e) => e.type === "toast");
     assert.ok(refusal && refusal.type === "toast");
     assert.equal(refusal.tone, "warn");
-    assert.match(refusal.text, /^not armed: recipe tests .* the CLI hears none/);
+    assert.match(refusal.text, /^not armed: recipe tests .* · it needs a yes, so set it up by voice or in the Console$/);
     assert.equal(rows(w, "recipe.set").length, 0);
     await engine.command({ type: "automation.set", automation: recipeDraft("console tests") as never, by: "console" });
     const consoleRow = engine.snapshot().automations.find((a) => a.name === "console tests")!;
@@ -1150,7 +1150,7 @@ test("switch-off-on-resync: with Automations off nothing fires — not even acro
     assert.match(e.lastDetail ?? "", /^missed .* · Jarhead was off$/);
     const problems = engine.snapshot().problems.filter((p) => p.kind === "automation.missed");
     assert.equal(problems.length, 1);
-    assert.deepEqual(problems[0]!.remedy, { label: "Run now", command: { type: "automation.run", id: early.id } });
+    assert.deepEqual(problems[0]!.remedy, { label: "Run Now", command: { type: "automation.run", id: early.id } });
   } finally {
     await engine.stop();
   }
@@ -1213,7 +1213,7 @@ test("recipe-trash-restore: recipe.trash keeps the recipe in Settings with trash
     assert.match((refused as { reason: string }).reason, /in the Trash; restore it/);
     events.length = 0;
     await engine.command({ type: "recipe.set", recipe: { name: "tidy", command: "echo other", timeoutSeconds: 5, approvedAt: clock.t } });
-    assert.match((events.find((e) => e.type === "toast") as { text: string }).text, /tidy is in the Trash; restore it, or pick another name/);
+    assert.match((events.find((e) => e.type === "toast") as { text: string }).text, /tidy is in the Trash · restore it or pick another name/);
     assert.equal(recipes()[0]!.trashedAt, clock.t, "the trashed text was not overwritten");
     clock.t += H;
     tick(engine);

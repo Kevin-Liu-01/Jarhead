@@ -237,7 +237,7 @@ struct OverlayCanvasView: View {
         if markAlpha > 0, model.markHint {
             var g = ctx
             g.opacity = markAlpha
-            OverlayPainter.drawLabel("Circle something for Jarhead · Esc to cancel",
+            OverlayPainter.drawLabel("Circle something for Jarhead, or press Esc to cancel",
                                      at: CGPoint(x: size.width / 2, y: topInset + 12), anchor: .top,
                                      tone: .mark, mono: false, bounds: size, in: g)
         }

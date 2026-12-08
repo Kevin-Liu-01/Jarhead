@@ -290,7 +290,7 @@ test("V1: dispose() cuts what its session left: the running turn aborted, the br
   const [drained, cut] = d.all();
   assert.equal(drained!.status, "done", "the draining delegation keeps its brain's result: its threads were never cancelled");
   assert.equal(drained!.summary, "Spotify alongside.");
-  assert.equal(drained!.steps.at(-1)!.text, "the voice session ended; its threads carried on");
+  assert.equal(drained!.steps.at(-1)!.text, "the voice session ended, and its threads carried on");
   assert.equal(cut!.status, "cancelled", "the running turn is cancelled");
   assert.equal(cut!.summary, "the voice session ended");
   assert.deepEqual(phases, [], "the engine owns the phase across a detach");

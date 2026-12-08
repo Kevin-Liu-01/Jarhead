@@ -265,9 +265,9 @@ extension ConsoleFormat {
         return rest == 0 ? "\(h) h" : "\(h) h \(rest) min"
     }
 
-    /// "stopped (pressed)" · "interrupted (said)".
+    /// "stop pressed" · "interrupted by voice".
     static func stopped(_ how: String?) -> String {
-        how == "said" ? "interrupted (said)" : "stopped (pressed)"
+        how == "said" ? "interrupted by voice" : "stop pressed"
     }
 
     /// The server's word for a close the engine asked for (`close_requested`) — or ours
@@ -375,12 +375,12 @@ extension ConsoleFormat {
             return ("archivebox.fill", "archive", "archived", nil, nil)
         case "conversation.renamed":
             let name = row.name ?? ""
-            return ("pencil", "rename", name.isEmpty ? "name cleared · back to the auto title" : "renamed to “\(name)”", nil, nil)
+            return ("pencil", "rename", name.isEmpty ? "name cleared" : "renamed to “\(name)”", nil, nil)
         case "conversation.pinned":
             let on = row.pinned ?? true
             return (on ? "pin.fill" : "pin.slash.fill", "pin", on ? "pinned" : "unpinned", nil, nil)
         case "now.cleared":
-            return ("eraser.fill", "clear", "Now cleared · the ledger keeps the rows", row.sessionId.map { shortId($0) }, nil)
+            return ("eraser.fill", "clear", "Now cleared · the Ledger keeps every line", row.sessionId.map { shortId($0) }, nil)
         case "now.restored":
             return ("arrow.uturn.backward", "clear", "Now restored", row.sessionId.map { shortId($0) }, nil)
         case "ledger.moved":
@@ -390,7 +390,7 @@ extension ConsoleFormat {
             return ("folder.fill", "moved", "\(row.day ?? "day") \(what) moved \(to)\(by)", nil, row.path.map { truncPath($0, max: 40) })
         case "agent.hidden":
             let on = row.hidden ?? true
-            return (on ? "eye.slash.fill" : "eye.fill", "agent", on ? "agent hidden from the rail" : "agent shown again", row.agentId.map { shortId($0, 12) }, nil)
+            return (on ? "eye.slash.fill" : "eye.fill", "agent", on ? "session hidden" : "session shown again", row.agentId.map { shortId($0, 12) }, nil)
         case "grant":
             let until = row.until.map { " · until \(clock($0))" } ?? ""
             return ("checkmark.seal.fill", "grant", "granted \(row.app ?? "app") · \(row.actionClass ?? "action") for this conversation\(until)", nil, nil)

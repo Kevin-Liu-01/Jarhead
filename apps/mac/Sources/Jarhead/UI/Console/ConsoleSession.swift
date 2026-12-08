@@ -139,9 +139,9 @@ final class ConsoleSession: ObservableObject {
 
         var line: String {
             switch self {
-            case .daemon: return "Titles only. The daemon did not answer the search; it may predate it."
-            case .app: return "Titles only. Full search is not wired in this build."
-            case .older: return "Older days were not searched. The daemon did not answer in time."
+            case .daemon: return "Only titles were searched, because the full search timed out."
+            case .app: return "Only titles were searched, because this build has no full search."
+            case .older: return "Older days were not searched, because the search timed out."
             }
         }
     }

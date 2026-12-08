@@ -41,7 +41,7 @@ struct OnboardingWelcomeStep: View, Equatable {
         VStack(alignment: .leading, spacing: 20) {
             OnboardingHero()
             OnboardingHead("Welcome",
-                           "Jarhead is a voice assistant for this Mac. Asleep it costs nothing and nothing leaves the machine. Wake it and prove it's you, and it can talk, think and use the computer.")
+                           "Jarhead is a voice assistant for your Mac. Asleep, it costs nothing and nothing leaves this Mac. Wake it and prove it's you, and it can talk, think and use the computer.")
             OnboardingStatusLine(color: connected ? ConsoleTheme.acting : ConsoleTheme.muted,
                                  text: connected ? "Daemon connected" : "Daemon not connected",
                                  detail: daemonDetail)
@@ -124,9 +124,9 @@ struct OnboardingVoiceStep: View, Equatable {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             OnboardingHead("Voice",
-                           "GPT-Live-1 does the listening and talking, in English. It needs an OpenAI key; you pay only while Jarhead is awake.")
+                           "GPT-Live-1 does the listening and talking, in English. It needs an OpenAI key, and you pay only while Jarhead is awake.")
             VStack(alignment: .leading, spacing: 10) {
-                // The key row's three faces (field + Save & check · Saving… · on file + Change) and the
+                // The key row's three faces (field + Save & Check · Saving… · on file + Change) and the
                 // env var it went to are the kit's `ConsoleSecretRow`; the typed key stays this step's
                 // draft so Continue saves it.
                 setupRow("OpenAI key") {
@@ -140,7 +140,7 @@ struct OnboardingVoiceStep: View, Equatable {
                             actions.openURL(URL(string: "https://platform.openai.com/api-keys")!)
                         } label: {
                             HStack(spacing: 4) {
-                                Text("Get a key")
+                                Text("Get a Key")
                                 Image(systemName: ConsoleGlyph.externalLink).font(.system(size: 10, weight: .semibold))
                             }
                         }
@@ -276,7 +276,7 @@ struct OnboardingBrainStep: View, Equatable {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            OnboardingHead("Brain", "The brain thinks and acts. Pick whatever you have; swap any time.")
+            OnboardingHead("Brain", "The brain thinks and acts. Pick whichever you have, and change it any time.")
             VStack(alignment: .leading, spacing: 6) {
                 setupRow("Brain") {
                     VStack(alignment: .leading, spacing: 5) {
@@ -349,7 +349,7 @@ struct OnboardingBrainStep: View, Equatable {
     private var fields: some View {
         switch kind {
         case .auto:
-            loginRow("Picks a signed-in Codex or Claude Code; otherwise the OpenAI key from the Voice step.")
+            loginRow("Uses Codex or Claude Code if one is signed in, or else the OpenAI key from the Voice step.")
             // A server with fitting models is up: say so once, under the login line. Automatic never
             // picks it on its own — a running server is not a choice Kevin made.
             if let nudge = LocalBrainWords.autoNudge(setup.local) {
@@ -379,7 +379,7 @@ struct OnboardingBrainStep: View, Equatable {
                         LocalServerRow(status: setup.local, text: $baseUrl, focused: focus == .baseUrl, height: onboardingRowHeight)
                             .focused($focus, equals: .baseUrl)
                             .onSubmit(apply)
-                        ConsoleHint("Empty finds Ollama, LM Studio or llama.cpp on this Mac; a root pins one.", indent: 0)
+                        ConsoleHint("Leave it empty to find Ollama, LM Studio or llama.cpp on this Mac, or enter an address to use that server.", indent: 0)
                     }
                 }
             }
@@ -401,7 +401,7 @@ struct OnboardingBrainStep: View, Equatable {
                 VStack(alignment: .leading, spacing: 5) {
                     ConsoleField(text: $baseUrl, placeholder: "http://localhost:11434", size: .row, mono: true,
                                  accessibilityLabel: "Base URL", onCommit: apply)
-                    ConsoleHint("The server root, with or without /v1. OpenRouter: https://openrouter.ai/api", indent: 0)
+                    ConsoleHint("Enter the server's address, with or without /v1, such as https://openrouter.ai/api for OpenRouter.", indent: 0)
                 }
             }
             modelRow
@@ -425,7 +425,7 @@ struct OnboardingBrainStep: View, Equatable {
             }
         }
         .buttonStyle(ConsoleButtonStyle(kind: .ghost, height: 22, small: true))
-        .consoleHelp("ollama.com/download: install and open it yourself, then Check")
+        .consoleHelp("Download and open Ollama, then press Apply")
     }
 
     /// The key's three faces; the env var it goes to under the on-file face; the typed key stays
@@ -563,7 +563,7 @@ struct OnboardingAgentsStep: View, Equatable {
             }
             if agents.isEmpty {
                 // The connectors are there; the sessions are not. Say what to do, once.
-                ConsoleHint("No sessions on this Mac right now. Start one in a terminal and refresh.", indent: 0)
+                ConsoleHint("There are no sessions on this Mac right now. Start one in a terminal and press Refresh.", indent: 0)
                     .transition(Motion.appear)
             } else {
                 HStack(spacing: 6) {
@@ -607,7 +607,7 @@ struct OnboardingDoneStep: View, Equatable {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             OnboardingHero()
-            OnboardingHead("Done", "Here is where things stand. Finish closes this window; anything amber can be fixed later from the status menu.")
+            OnboardingHead("Done", "Here is where things stand. Finish closes this window, and you can fix anything amber later from the status menu.")
             VStack(spacing: 0) {
                 row("waveform.circle.fill", "Voice", report.voice)
                 ConsoleHairline(weight: .row)
@@ -624,7 +624,7 @@ struct OnboardingDoneStep: View, Equatable {
             }
             .background(RoundedRectangle(cornerRadius: 6).fill(ConsoleTheme.raised))
             .overlay(RoundedRectangle(cornerRadius: 6).stroke(ConsoleTheme.hair, lineWidth: 1))
-            ConsoleHint("Say the wake word, or click the orb, and Jarhead is listening.", indent: 0)
+            ConsoleHint("Say the wake word or press Go, and Jarhead starts listening.", indent: 0)
         }
     }
 

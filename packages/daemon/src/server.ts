@@ -515,7 +515,7 @@ export class DaemonServer extends EventEmitter<DaemonServerEvents> {
           const key = viewerKey(command);
           if (key) this.setViewing(client, key, pane, command.type === "agent.open" || command.type === "thread.open");
         }
-        void this.engine.command(command).catch((e: unknown) => this.engine.problem(`command failed: ${(e as Error).message}`));
+        void this.engine.command(command).catch((e: unknown) => this.engine.problem(`Command failed: ${(e as Error).message}`));
         return;
       }
       case "mic-level":

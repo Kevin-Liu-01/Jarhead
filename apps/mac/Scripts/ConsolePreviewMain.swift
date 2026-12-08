@@ -22,7 +22,7 @@ import SwiftUI
 //                    and `check:` pins that Return is never a yes (ConsoleConfirm.returnIsAYes false).
 //     typed-row    = live data with a line Kevin typed in the composer (TranscriptItem.source "typed"): its
 //                    row draws keyboard.fill where a spoken line draws person.fill; the composer says
-//                    "Type to Jarhead… (asleep: press Go)" while asleep (PREVIEW_PHASE=asleep).
+//                    "Press Go, then type to Jarhead…" while asleep (PREVIEW_PHASE=asleep).
 //     agent-pending = the blocked Claude session stepped into, a line sent to it at 0.5 s (the pending echo:
 //                    0.6 opacity, clock.fill, "Sending…"), snapped at 1.0 s (-mid.png), then the real user
 //                    turn lands at 1.6 s and the echo is gone: `probe-pending` prints the counts.
@@ -1274,8 +1274,8 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate {
             LedgerRow(at: 0, type: type, item: nil, delegation: nil, delegationId: nil, step: nil, status: nil, summary: nil, text: nil, sessionId: nil, reason: nil, usageSeconds: nil, agent: nil)
         }
         expect("close after sleep:said", ConsoleFormat.closeReason("close_requested", after: "sleep:said"), "asleep · said")
-        expect("forced close after sleep:dock", ConsoleFormat.closeReason("client_closed", after: "sleep:dock"), "asleep · dropped in the dock")
-        expect("close after sleep:pause-decayed", ConsoleFormat.closeReason("close_requested", after: "sleep:pause-decayed"), "asleep · pause decayed")
+        expect("forced close after sleep:dock", ConsoleFormat.closeReason("client_closed", after: "sleep:dock"), "asleep · sent to the notch")
+        expect("close after sleep:pause-decayed", ConsoleFormat.closeReason("close_requested", after: "sleep:pause-decayed"), "asleep · pause ran out")
         expect("close after sleep:stop stays stopped", ConsoleFormat.closeReason("close_requested", after: "sleep:stop"), "stopped")
         expect("close after pause", ConsoleFormat.closeReason("close_requested", after: "pause"), "paused")
         expect("close with no transport", ConsoleFormat.closeReason("close_requested"), "closed")
@@ -1319,11 +1319,11 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate {
         var decayed = at(1_000, "sleep"); decayed.cause = "pause-decayed"
         var next = at(2_000, "session.started"); next.sessionId = "live_u7_next"
         var nextClosed = at(3_000, "session.closed"); nextClosed.sessionId = next.sessionId; nextClosed.reason = "close_requested"
-        expect("fromLedger: a close-less sleep never leaks into the next session", texts([decayed, next, nextClosed]), "Asleep · pause decayed | Session started | Session closed")
+        expect("fromLedger: a close-less sleep never leaks into the next session", texts([decayed, next, nextClosed]), "Asleep · pause ran out | Session started | Session closed")
         var pressed = at(1_000, "stop"); pressed.how = "pressed"
         var stopSleep = at(2_000, "sleep"); stopSleep.cause = "stop"
         var stopClosed = at(3_000, "session.closed"); stopClosed.reason = "close_requested"
-        expect("fromLedger: a pressed Stop's sleep row is silent, the close says stopped", texts([pressed, stopSleep, stopClosed]), "Stopped (pressed) | Session closed · stopped")
+        expect("fromLedger: a pressed Stop's sleep row is silent, the close says stopped", texts([pressed, stopSleep, stopClosed]), "Stop pressed | Session closed · stopped")
         // A row type this Console does not know, as day files before 2026-09-13 hold them: it decodes
         // as a loose row, yields no tombstone and no stream line — skipped, never a crash.
         let oldRow = #"{"at":1000,"type":"worker","worker":{"id":"w_old","name":"Spotify","delegationId":"dlg_old","task":"play Focus","lane":"background","status":"working","startedAt":900,"steps":1}}"# // a row from before 2026-09-13
@@ -1416,10 +1416,10 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate {
         expect("fitting rows are not dim", String(LocalBrainWords.isDim("qwen3.5:27b", status: up)), "false")
         expect("gigabytes", LocalBrainWords.gigabytes(17e9) + "/" + LocalBrainWords.gigabytes(6.6e9), "17 GB/6.6 GB")
         expect("server placeholder: found", LocalBrainWords.serverPlaceholder(up), "127.0.0.1:11434 · Ollama 0.34.0")
-        expect("server placeholder: nothing", LocalBrainWords.serverPlaceholder(none), "nothing found (11434, 1234, 8080)")
+        expect("server placeholder: nothing", LocalBrainWords.serverPlaceholder(none), "nothing on 11434, 1234 or 8080")
         expect("status line: up", LocalBrainWords.statusLine(up), "Ollama 0.34.0 · 4 models fit this Mac")
         expect("status line: nothing tool-capable", LocalBrainWords.statusLine(empty), "Nothing here can call tools.")
-        expect("status line: no server", LocalBrainWords.statusLine(none), "No local server. Open Ollama, then Check.")
+        expect("status line: no server", LocalBrainWords.statusLine(none), "No local server answered, so open Ollama and press Check.")
         expect("auto nudge: up", LocalBrainWords.autoNudge(up) ?? "nil", "Ollama 0.34.0 is running with 4 models that fit. Pick Local model to keep the brain on this Mac.")
         expect("auto nudge: nothing", LocalBrainWords.autoNudge(none) ?? "nil", "nil")
         expect("pickable excludes tools-less models", up.pickable.map(\.id).contains("gemma4:31b") ? "listed" : "greyed out", "greyed out")
@@ -1429,7 +1429,7 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate {
         expect("matching: local", ConsoleTheme.memoryMatching(fake.memorySummaryLocal()), "local · embeddinggemma · 768 dims")
         expect("matching: openai", ConsoleTheme.memoryMatching(fake.memorySummary()), "OpenAI · 512 dims")
         expect("matching: nothing yet", ConsoleTheme.memoryMatching(nil), "—")
-        expect("matching help: local names the model", SettingsPanel.matchingHelp(fake.memorySummaryLocal()), "Item text goes to embeddinggemma on this Mac; nothing leaves for memory")
+        expect("matching help: local names the model", SettingsPanel.matchingHelp(fake.memorySummaryLocal()), "Memory text goes to embeddinggemma on this Mac, so nothing leaves.")
 
         // Every new symbol exists on this macOS.
         let symbols = ["waveform", "brain.fill", "tray.full.fill", "globe", "icloud.fill", "laptopcomputer", "network", "minus.circle", "questionmark.circle.fill", "arrow.up.right.square.fill"]
@@ -1758,7 +1758,7 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate {
         expect("languageLabel(xx) falls back to English", ConsoleTheme.languageLabel("xx"), "English")
         expect("accents: american, british, none", ConsoleTheme.accents.map { "\($0.id)=\($0.label)" }.joined(separator: ","), "american=American,british=British,none=None")
         expect("accentLabel(unknown) is the word capitalised", ConsoleTheme.accentLabel("scottish"), "Scottish")
-        expect("the language hint", ConsoleTheme.languageHint, "English at all times. A change is heard at the next wake.")
+        expect("the language hint", ConsoleTheme.languageHint, "Jarhead always speaks English, and you hear a new voice at Switch Now or the next Go.")
         // Switch now: awake and the pick differs from what the session said it opened on; never paused,
         // connecting or asleep — and never when the session did not say (that daemon has no voice.reopen).
         var settings = fake.settings
@@ -1835,7 +1835,7 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate {
         // Never the verb: the hint says "nothing is deleted" on purpose; no control offers "Delete".
         expect("no Console string offers the verb Delete", [ConsoleTheme.memoryForgetHint, ConsoleTheme.memoryBudgetHint, ConsoleTheme.languageHint].contains { $0.contains("Delete") } ? "offers it" : "never", "never")
         expect("the forget hint says nothing is deleted", ConsoleTheme.memoryForgetHint.contains("nothing is deleted") ? "says so" : "silent", "says so")
-        expect("the forget hint", ConsoleTheme.memoryForgetHint, "Forget hides it from Jarhead; Jarhead's own record keeps it (nothing is deleted).")
+        expect("the forget hint", ConsoleTheme.memoryForgetHint, "Forget hides it from Jarhead, and nothing is deleted.")
         // Every symbol this pass draws exists on this macOS.
         let symbols = MemoryKind.allCases.map(ConsoleTheme.memorySymbol) + ["stop.circle.fill", "magnifyingglass", "ellipsis"]
         let missing = symbols.filter { NSImage(systemSymbolName: $0, accessibilityDescription: nil) == nil }
@@ -1977,7 +1977,7 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate {
         st.applySnapshotThreads([staleSlack, spDone])
         expect("snapshot: a fresher local record is kept", "\(st.threads[fresher.id]?.status.rawValue ?? "nil") \(st.threads[fresher.id]?.detail ?? "nil")", "acting typing")
         expect("snapshot: a live thread it listed and then forgot settles failed, its clock untouched",
-               "\(st.threads[live.id]?.status.rawValue ?? "nil") \(st.threads[live.id]?.detail ?? "nil") clock=\(st.threads[live.id]?.updatedAt == live.updatedAt) canStop=\(st.threads[live.id]?.canStop ?? true)", "failed gone from the engine clock=true canStop=false")
+               "\(st.threads[live.id]?.status.rawValue ?? "nil") \(st.threads[live.id]?.detail ?? "nil") clock=\(st.threads[live.id]?.updatedAt == live.updatedAt) canStop=\(st.threads[live.id]?.canStop ?? true)", "failed stopped unexpectedly clock=true canStop=false")
         expect("snapshot: a finished thread it no longer lists stays for the linger", String(st.threads[sp.id] != nil), "true")
         expect("orderedThreads", st.orderedThreads.map(\.id).joined(separator: ","), "\(fresher.id),\(live.id),\(sp.id)")
 
@@ -1996,7 +1996,7 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate {
         expect("spawn race: the next snapshot lists it live", "\(race.threads[spawned.id]?.status.rawValue ?? "nil") canStop=\(race.threads[spawned.id]?.canStop ?? false)", "acting canStop=true")
         race.applySnapshotThreads([mainRec])
         expect("gone: listed once, then dropped while live → failed, clock kept",
-               "\(race.threads[spawned.id]?.status.rawValue ?? "nil") \(race.threads[spawned.id]?.detail ?? "nil") clock=\(race.threads[spawned.id]?.updatedAt == t0 + 400)", "failed gone from the engine clock=true")
+               "\(race.threads[spawned.id]?.status.rawValue ?? "nil") \(race.threads[spawned.id]?.detail ?? "nil") clock=\(race.threads[spawned.id]?.updatedAt == t0 + 400)", "failed stopped unexpectedly clock=true")
         race.applySnapshotThreads([mainRec, spawnedLive])
         expect("gone heals: a listing wins over our guess whatever its clock", "\(race.threads[spawned.id]?.status.rawValue ?? "nil") canStop=\(race.threads[spawned.id]?.canStop ?? false) detail=\(race.threads[spawned.id]?.detail ?? "nil")", "acting canStop=true detail=applescript")
         race.applyThreadEvent(ThreadEvent(seq: 8, at: t0 + 400, threadId: spawned.id, kind: "ended", status: .done, summary: "playing Focus"))
@@ -2057,10 +2057,10 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate {
         expect("typed row draws keyboard.fill", UtteranceRow.symbol(for: typed), "keyboard.fill")
         expect("spoken row draws person.fill", UtteranceRow.symbol(for: fake.transcript()[0]), "person.fill")
         expect("Jarhead's row draws the waveform", UtteranceRow.symbol(for: fake.transcript()[1]), "waveform")
-        expect("composer asleep, typed wakes off", ComposerBar.placeholder(phase: .asleep, typedWakes: false), "Type to Jarhead… (asleep: press Go)")
+        expect("composer asleep, typed wakes off", ComposerBar.placeholder(phase: .asleep, typedWakes: false), "Press Go, then type to Jarhead…")
         expect("composer asleep, typed wakes on (Kevin's word)", ComposerBar.placeholder(phase: .asleep, typedWakes: true), "Type to wake Jarhead…")
         expect("composer in session", ComposerBar.placeholder(phase: .listening, typedWakes: false), "Say something…")
-        expect("composer paused", ComposerBar.placeholder(phase: .paused, typedWakes: false), "Paused: press Go or type to resume")
+        expect("composer paused", ComposerBar.placeholder(phase: .paused, typedWakes: false), "Type or press Go to resume")
         expect("composer keeps the words while asleep (the engine refuses)", "\(ComposerBar.keepsText(phase: .asleep, typedWakes: false))\(ComposerBar.keepsText(phase: .error, typedWakes: false))\(ComposerBar.keepsText(phase: .asleep, typedWakes: true))\(ComposerBar.keepsText(phase: .listening, typedWakes: false))", "truetruefalsefalse")
         expect("Return is never a yes (ConsoleConfirm)", String(ConsoleConfirm.returnIsAYes), "false")
         expect("key ⌘0 → Now", String(ConsoleWindow.command(flags: .command, chars: "0") == .showNow), "true")
@@ -2111,7 +2111,7 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate {
         expect("fromLedger: a thread's start, its spoken line, its end (the status rows are the log's)", lines.joined(separator: " ; "),
                "square.stack.fill|Spotify · started|background|play the playlist Focus in Spotify ; waveform|Spotify: playing Focus.|-|- ; checkmark.circle.fill|Spotify · done|3 steps · 00:09|playing Focus")
         expect("JarheadLog lists every thread row", JarheadLog.lines([started, status, said, ended]).filter { $0.kind == "thread" }.map(\.text).joined(separator: " ; "),
-               "Spotify · started · background · play the playlist Focus in Spotify ; Spotify · status ; Spotify: playing Focus. ; Spotify · done · 3 steps · 00:09 · playing Focus")
+               "Spotify · started · background · play the playlist Focus in Spotify ; Spotify · status changed ; Spotify: playing Focus. ; Spotify · done · 3 steps · 00:09 · playing Focus")
         // The wire's "stopped" is no DelegationStatus: the loose row decodes it as the default (running) and the words read stopped.
         var stopped = ended; stopped.status = .running
         expect("thread.ended stopped (decoded as the default) reads stopped", ConsoleFormat.tombstone(stopped)?.text ?? "nil", "%NAME% · stopped")
@@ -2124,7 +2124,7 @@ final class PreviewDelegate: NSObject, NSApplicationDelegate {
         let symbols = statuses.map { ConsoleTheme.thread($0).symbol } + [ConsoleTheme.threadsSymbol, "keyboard.fill", "clock.fill", "square.stack.fill"]
         let missing = symbols.filter { NSImage(systemSymbolName: $0, accessibilityDescription: nil) == nil }
         expect("SF symbols exist", missing.isEmpty ? "all \(symbols.count)" : "missing \(missing.joined(separator: ","))", "all \(symbols.count)")
-        expect("no thread string offers the verb Delete", (statuses.map(\.words) + ["Load earlier", "Allow", "Deny", "Stop", "Pause", "Resume"]).contains { $0.contains("Delete") } ? "offers it" : "never", "never")
+        expect("no thread string offers the verb Delete", (statuses.map(\.words) + ["Load Earlier", "Allow", "Deny", "Stop", "Pause", "Resume"]).contains { $0.contains("Delete") } ? "offers it" : "never", "never")
 
         // The tombstone's symbol follows its word: a stopped thread never wears the checkmark.
         expect("thread.ended symbols by word", ["done", "failed", "stopped"].map(ConsoleFormat.threadEndSymbol).joined(separator: ","), "checkmark.circle.fill,xmark.octagon.fill,slash.circle.fill")
@@ -3254,9 +3254,9 @@ struct FakeData {
             Problem(kind: "voice.limit", text: "GPT-Live-1 refused a note: the session's input history is full (128 items).",
                     remedy: nil, since: ago(3 * 60)),
             // The engine's own words and remedy (packages/engine/src/engine.ts, `disk.low`): the figure
-            // and the volume, and "Reveal shots" opens the shots folder — the one thing that frees space.
-            Problem(kind: "disk.low", text: "Disk low: 412 MB free on /Users/kevinliu/.jarhead; screenshots are not being saved",
-                    remedy: ProblemRemedy(label: "Reveal shots", command: nil, open: "/Users/kevinliu/.jarhead/shots"), since: ago(90)),
+            // and the volume, and "Reveal Shots" opens the shots folder — the one thing that frees space.
+            Problem(kind: "disk.low", text: "Disk low: 412 MB free on /Users/kevinliu/.jarhead, so screenshots are not saved",
+                    remedy: ProblemRemedy(label: "Reveal Shots", command: nil, open: "/Users/kevinliu/.jarhead/shots"), since: ago(90)),
         ]
     }
 
@@ -3832,8 +3832,8 @@ extension PreviewDelegate {
         expect("accent title short → 🇺🇸 US", [AccentWords.title("american", short: true), AccentWords.title("british", short: true), AccentWords.title("none", short: true)].joined(separator: " | "), "🇺🇸 US | 🇬🇧 UK | None")
         expect("accent title long → 🇬🇧 British", [AccentWords.title("american", short: false), AccentWords.title("british", short: false), AccentWords.title("none", short: false)].joined(separator: " | "), "🇺🇸 American | 🇬🇧 British | None")
         expect("chip word", VoiceSwitchWords.chip(name: "Ballad", flag: AccentWords.flag("british")) + " / " + VoiceSwitchWords.chip(name: "Ballad", flag: AccentWords.flag("none")), "🇬🇧 Ballad / Ballad")
-        expect("voice foot idle", VoiceSwitchWords.foot(name: "Marin", phase: .listening, busy: false), "Marin: ⏎ picks · Switch now hears it · one restart")
-        expect("voice foot busy", VoiceSwitchWords.foot(name: "Marin", phase: .acting, busy: true), "Marin: busy · heard at the next wake")
+        expect("voice foot idle", VoiceSwitchWords.foot(name: "Marin", phase: .listening, busy: false), "Marin: ⏎ picks it, and Switch Now restarts the session to hear it")
+        expect("voice foot busy", VoiceSwitchWords.foot(name: "Marin", phase: .acting, busy: true), "Marin: heard at the next wake, because work is running")
         expect("voice foot paused", VoiceSwitchWords.foot(name: "Marin", phase: .paused, busy: false), "Marin: heard when the session resumes")
         expect("voice foot asleep", VoiceSwitchWords.foot(name: "Marin", phase: .asleep, busy: false) + " / " + VoiceSwitchWords.foot(name: "Marin", phase: .error, busy: false), "Marin: heard at the next Go / Marin: heard at the next Go")
         expect("voice foot connecting", VoiceSwitchWords.foot(name: "Marin", phase: .connecting, busy: false), "Marin: heard at the next wake")
@@ -3845,10 +3845,10 @@ extension PreviewDelegate {
         expect("switch line waits(enabled)", "\(SettingsPanel.switchLine(settings: settings, session: session, phase: .listening, busy: false))", "waits(enabled: true)")
         expect("switch line waits(disabled)", "\(SettingsPanel.switchLine(settings: settings, session: session, phase: .acting, busy: true))", "waits(enabled: false)")
         expect("switch line: paused and asleep rest (nothing to press)", "\(SettingsPanel.switchLine(settings: settings, session: session, phase: .paused, busy: false)) \(SettingsPanel.switchLine(settings: settings, session: nil, phase: .asleep, busy: false))", "rest rest")
-        expect("waits line", VoiceSwitchWords.waitsLine(current: "Ballad"), "one restart · Ballad until you switch")
+        expect("waits line", VoiceSwitchWords.waitsLine(current: "Ballad"), "Ballad speaks until you switch")
         expect("disclosure Audio summary → Ballad · 🇬🇧 British", ConsoleDisclosureSummary.text(ConsoleDisclosureSummary.audio(voice: "Ballad", accent: AccentWords.title("british", short: false))), "Ballad · 🇬🇧 British")
         expect("switched row", VoiceSwitchWords.switched(name: "Marin", flag: "🇬🇧", ms: 700) + " / " + VoiceSwitchWords.switched(name: "Marin", flag: nil, ms: nil), "voice → Marin 🇬🇧 · one restart · 0.7 s / voice → Marin · one restart")
-        expect("toast", VoiceSwitchWords.toast(name: "Marin", flag: "🇬🇧"), "Marin 🇬🇧 at the next wake · Switch now")
+        expect("toast", VoiceSwitchWords.toast(name: "Marin", flag: "🇬🇧"), "Marin 🇬🇧 at the next wake · Switch Now")
         expect("speaking detail on the session's voice", VoiceWords.detail("ballad", speaking: "ballad") + "/" + VoiceWords.detail("marin", speaking: "ballad") + "/" + VoiceWords.detail("zephyr-x", speaking: nil), "speaking//from env")
         expect("busy: a running delegation awake · none asleep · a live thread", "\(VoiceSwitch.busy(delegations: [fake.runningDelegation(awaiting: false)], threads: [], phase: .acting)) \(VoiceSwitch.busy(delegations: [fake.runningDelegation(awaiting: false)], threads: [], phase: .asleep)) \(VoiceSwitch.busy(delegations: [], threads: [], phase: .listening))", "true false false")
         // The stream's switch row: a session.started resumed from another on a new voice; the same pair keeps the plain line.
@@ -3861,7 +3861,7 @@ extension PreviewDelegate {
         // The status menu's rows: Switch now first while a pick waits, Ballad · default, the session's voice · speaking, the accents with flags.
         session = fake.session(voice: "ballad", accent: "british")
         let rows = VoiceMenuModel.rows(voice: "marin", accent: "british", session: session, phase: .listening, busy: false)
-        expect("status voice submenu titles", rows.prefix(6).map { $0.kind == .separator ? "—" : $0.title }.joined(separator: " / "), "Switch now / — / Ballad · default · speaking / Cedar / Marin / —")
+        expect("status voice submenu titles", rows.prefix(6).map { $0.kind == .separator ? "—" : $0.title }.joined(separator: " / "), "Switch Now / — / Ballad · default · speaking / Cedar / Marin / —")
         expect("status voice submenu: 22 voices, 3 accents, the pick on", "\(rows.filter { if case .voice = $0.kind { return true }; return false }.count) \(rows.suffix(3).map(\.title).joined(separator: " | ")) \(rows.first { $0.on }?.title ?? "nil")", "22 🇺🇸 American | 🇬🇧 British | None Marin")
         let asleep = VoiceMenuModel.rows(voice: "marin", accent: "british", session: nil, phase: .asleep, busy: false)
         expect("status voice submenu: no Switch now asleep", "\(asleep.first?.kind == .switchNow) \(VoiceMenuModel.value(voice: "marin", accent: "british"))", "false Marin 🇬🇧")
@@ -3874,8 +3874,8 @@ extension PreviewDelegate {
         expect("chip faces with a flag, waits: full · name · flag", [face(.full, "🇬🇧", true), face(.name, "🇬🇧", true), face(.flag, "🇬🇧", true)].joined(separator: " "), "flag/name/waits flag/name/- flag/-/-")
         expect("chip faces without a flag: the name stays; no waits without a wait", [face(.full, nil, true), face(.flag, nil, false), face(.full, "🇬🇧", false)].joined(separator: " "), "-/name/waits -/name/- flag/name/-")
         expect("popup measures: 256 above the composer · 258 in the rail · the head strip 28", "\(Int(VoiceChipWords.popupWidth)) \(Int(VoiceChipWords.settingsPopupWidth)) \(Int(ConsoleMenuPopupLayout.stripHeight)) \(Int(ConsoleMenuPopupLayout.chrome(filter: true, foot: true, head: true) - ConsoleMenuPopupLayout.chrome(filter: true, foot: true)))", "256 258 28 29")
-        expect("language hint", ConsoleTheme.languageHint, "English · awake, Switch now · asleep, the next Go")
-        expect("setup hint", VoiceSwitchWords.setupHint, "English at all times · heard at the first Go")
+        expect("language hint", ConsoleTheme.languageHint, "Jarhead always speaks English, and you hear a new voice at Switch Now or the next Go.")
+        expect("setup hint", VoiceSwitchWords.setupHint, "Jarhead always speaks English, and you hear this voice at the first Go.")
         return failed
     }
 
@@ -4047,17 +4047,17 @@ extension PreviewDelegate {
                "auto / fits / tight / too big / no tools / saved")
         expect("local: meta", LocalBrainWords.meta("qwen3.5:27b", status: up) ?? "nil", "256k · tools · vision · thinking")
         expect("local: meta of a saved id", LocalBrainWords.meta("qwen3:8b", status: up) ?? "nil", "not on Ollama 0.34.0")
-        expect("local: groups", ["", "qwen3.5:9b", "qwen3:8b"].map { LocalBrainWords.group($0, status: up) }.joined(separator: " / "), "Automatic / On Ollama 0.34.0 / Saved, not listed")
+        expect("local: groups", ["", "qwen3.5:9b", "qwen3:8b"].map { LocalBrainWords.group($0, status: up) }.joined(separator: " / "), "Automatic / On Ollama 0.34.0 / Not listed")
         expect("local: group count and caption", "\(LocalBrainWords.groupCount("On Ollama 0.34.0", status: up) ?? "nil") · \(LocalBrainWords.groupCaption("On Ollama 0.34.0", status: up) ?? "nil")", "5 can call tools · size · fit")
         expect("local: field", "\(LocalBrainWords.fieldTitle(saved: "", status: up)) [\(LocalBrainWords.fieldBadge(saved: "", status: up).map(ConsoleBadge.text) ?? "-")]", "qwen3.5:27b [auto]")
         expect("local: field saved unlisted is quiet", "\(LocalBrainWords.fieldTitle(saved: "qwen3:8b", status: up)) \(LocalBrainWords.isQuiet(saved: "qwen3:8b", status: up))", "qwen3:8b true")
         expect("local: disabled is the tool-less one", "\(LocalBrainWords.isDisabled("gemma4:31b", status: up)) \(LocalBrainWords.isDisabled("deepseek-v3.1:671b", status: up))", "true false")
         expect("local: loaded", "\(LocalBrainWords.isLoaded("qwen3.5:27b", status: up)) \(LocalBrainWords.isLoaded("qwen3.5:9b", status: up))", "true false")
-        expect("local: foot tight", LocalBrainWords.foot("gpt-oss:120b", status: up) ?? "nil", "gpt-oss:120b · 65 GB is tight on a 137 GB Mac: slow first token, swaps under load.")
-        expect("local: foot too big", LocalBrainWords.foot("deepseek-v3.1:671b", status: up) ?? "nil", "deepseek-v3.1:671b · 404 GB is too big for a 137 GB Mac: it will not load.")
-        expect("local: foot no tools", LocalBrainWords.foot("gemma4:31b", status: up) ?? "nil", "gemma4:31b cannot call tools (the hands need them), so it is listed and greyed.")
+        expect("local: foot tight", LocalBrainWords.foot("gpt-oss:120b", status: up) ?? "nil", "gpt-oss:120b · 65 GB is tight on a 137 GB Mac, so the first token is slow and it swaps under load.")
+        expect("local: foot too big", LocalBrainWords.foot("deepseek-v3.1:671b", status: up) ?? "nil", "deepseek-v3.1:671b · 404 GB is too big for a 137 GB Mac, so it will not load.")
+        expect("local: foot no tools", LocalBrainWords.foot("gemma4:31b", status: up) ?? "nil", "gemma4:31b cannot call tools, which the hands need, so it is greyed out.")
         expect("voice: default badge", VoiceWords.badges("ballad").map(ConsoleBadge.text).joined(), "default")
-        expect("voice: saved outside the list", "\(VoiceWords.group("nova")) · \(VoiceWords.badges("nova").map(ConsoleBadge.text).joined()) · \(VoiceWords.meta("nova") ?? "nil")", "Saved, not listed · saved · from env")
+        expect("voice: saved outside the list", "\(VoiceWords.group("nova")) · \(VoiceWords.badges("nova").map(ConsoleBadge.text).joined()) · \(VoiceWords.meta("nova") ?? "nil")", "Not listed · saved · from env")
         expect("voice: the field shows the name alone", VoiceWords.name("cedar"), "Cedar")
         expect("brain: badges", BrainKind.allCases.map { BrainWords.badge($0).map(ConsoleBadge.text).joined() }.joined(separator: ","), ",no key,no key,,,,this Mac")
         expect("brain: needs is the foot", BrainWords.needs(.local), "A model on this Mac through Ollama or LM Studio. Everything but the voice stays here.")
@@ -4295,9 +4295,9 @@ extension PreviewDelegate {
         expect("audio: shared with", SettingsWords.sharedWith(["QuickTime Player"]) + " / " + SettingsWords.sharedWith(["QuickTime Player", "OBS", "Screen Studio"]),
                "Shared with QuickTime Player. / Shared with QuickTime Player, OBS + 1.")
         expect("audio: recording words", [SettingsWords.recording, SettingsWords.recordingHint, SettingsWords.recordingLabel, SettingsWords.recordingOn].joined(separator: " / "),
-               "settings.recording / shares the mic / Recording a demo: hand the mic back, guard the echo / No Apple unit. Jarhead holds the wire while he speaks; a word over him opens it.")
+               "settings.recording / shares the mic / Recording mode, which shares the mic with other apps / Echo cancellation is off, so Jarhead ignores the mic while it speaks unless you talk over it.")
         expect("audio: RecordingWords", [RecordingWords.heldTip, RecordingWords.chipTip, RecordingWords.menuRow, RecordingWords.menuTipSpoken, RecordingWords.badge].joined(separator: " / "),
-               "Mic held while he speaks, but a word over him opens it / Recording: mic shared, echo guarded / Recording / Hand back the mic, guard the echo, so apps keep their sound (⌃⌥R) / recording")
+               "Holds the mic while Jarhead talks, and cutting in opens it / Sharing the mic with other apps, which keep their sound / Recording / Share the mic with other apps and keep their sound (⌃⌥R) / recording")
         expect("audio: the mute tip says the mic stays open", HelpCopy.mute.hint, "Stop sending but keep the session and the mic open")
         let aec = MicRouteInfo(Self.micRouteFixture("aec-airpods"))
         let rec = MicRouteInfo(Self.micRouteFixture("recording-macbook"))
@@ -4340,7 +4340,7 @@ extension PreviewDelegate {
         expect("rail: the eight fold ids", SettingsWords.folds.joined(separator: ","),
                "settings.audio,settings.brain,settings.leaves,settings.session,settings.automations,settings.memory,settings.retention,settings.wake")
         let hints = [SettingsWords.autoWakeHint, SettingsWords.rememberHint, SettingsWords.wakeHint, SettingsWords.recordingHint, SettingsWords.soundsHint]
-        expect("rail: toggle hints", hints.joined(separator: " / "), "wakes on launch / learns while on / listens on-device / shares the mic / rings always sound")
+        expect("rail: toggle hints", hints.joined(separator: " / "), "wakes on launch / learns while on / listens on-device / shares the mic / alarms still ring")
         // The room beside a 60 pt toggle and its 10 pt gap in the 182 pt control column; ConsoleToggle pins lineLimit(1).
         let sans11 = NSFont.systemFont(ofSize: 11)
         let widest = hints.map { ($0 as NSString).size(withAttributes: [.font: sans11]).width }.max() ?? 0
@@ -4366,13 +4366,13 @@ extension PreviewDelegate {
         // Problems: Kevin's grants apart from the engine's; `since 10:08 · Retry` under the line.
         let problems = fake.problems()
         expect("rail: problem kinds", problems.map { ProblemsRailList.isGrant($0) ? "grant" : "engine" }.joined(separator: ","), "grant,engine,engine,engine")
-        expect("rail: Problems folded", text(ProblemsRailList.summary(problems)), "[1 missing] · 3 engine")
+        expect("rail: Problems folded", text(ProblemsRailList.summary(problems)), "[1 missing] · 3 other")
         if let p = problems.last {
-            expect("rail: problem meta", ProblemsRailList.meta(p), "since \(ConsoleFormat.time(p.since)) · Reveal shots")
+            expect("rail: problem meta", ProblemsRailList.meta(p), "since \(ConsoleFormat.time(p.since)) · Reveal Shots")
             expect("rail: problem remedy tip opens", ProblemsRailList.remedyTip(p), "Opens \(ConsoleFormat.truncPath("/Users/kevinliu/.jarhead/shots", max: 40))")
         }
         expect("rail: problem remedy tip sends", ProblemsRailList.remedyTip(problems[0]), "Sends request-permission")
-        expect("rail: problem verb word", [ProblemRailRow.verbWord("Request"), ProblemRailRow.verbWord("Reveal shots"), ProblemRailRow.verbWord(nil)].joined(separator: " "), "Ask Reveal Retry")
+        expect("rail: problem verb word", [ProblemRailRow.verbWord("Request"), ProblemRailRow.verbWord("Reveal Shots"), ProblemRailRow.verbWord(nil)].joined(separator: " "), "Ask Reveal Retry")
         // Threads: the status word first, then the figures.
         let t0: Double = 1_757_856_000_000
         let slack = fake.thread(FakeData.slackId, status: .waitingKevin, startedAt: t0)
@@ -4389,7 +4389,7 @@ extension PreviewDelegate {
         // Mic: Auto / Ranked / Connected, the badges.
         expect("rail: mic groups", [SettingsPanel.micGroup(id: "", ranked: false, connected: false), SettingsPanel.micGroup(id: "a", ranked: true, connected: true),
                                     SettingsPanel.micGroup(id: "b", ranked: false, connected: true), SettingsPanel.micGroup(id: "c", ranked: false, connected: false)].joined(separator: " / "),
-               "Auto / Ranked / Connected / Saved, not listed")
+               "Auto / Ranked / Connected / Not listed")
         expect("rail: mic badges", SettingsPanel.micBadges(id: "a", active: "a", virtual: true, connected: true).map(ConsoleBadge.text).joined(separator: "+") + " / "
                + SettingsPanel.micBadges(id: "c", active: "a", virtual: false, connected: false).map(ConsoleBadge.text).joined(separator: "+"), "active+virtual / gone")
         expect("rail: brain model word", "\(SettingsPanel.brainModelWord(kind: .local, model: "", local: fake.ollamaUp()) ?? "nil") / \(SettingsPanel.brainModelWord(kind: .claudeCode, model: "claude-opus-5", local: fake.noServer()) ?? "nil")",
@@ -4440,12 +4440,12 @@ extension PreviewDelegate {
         expect("billedShort", [450.0, 1560, 5040].map(ConsoleFormat.billedShort).joined(separator: " · "), "7.5 min · 26 min · 1.4 h")
         expect("threads count", [ConsoleFormat.threadsCount(total: 3, busy: 2, asks: 1), ConsoleFormat.threadsCount(total: 3, busy: 2, asks: 0), ConsoleFormat.threadsCount(total: 3, busy: 0)].joined(separator: " / "),
                "3 · 1 asks / 3 · 2 running / 3")
-        expect("resumed figure", [RailWords.resumedFigure(1), RailWords.resumedTip(1), RailWords.resumedTip(3)].joined(separator: " / "), "×1 / resumed once / resumed 3×")
+        expect("resumed figure", [RailWords.resumedFigure(1), RailWords.resumedTip(1), RailWords.resumedTip(3)].joined(separator: " / "), "×1 / Resumed once / Resumed 3 times")
         expect("words: ids", [RailWords.dayId("2026-09-13"), RailWords.olderId, RailWords.endedId(.codex)].joined(separator: " / "), "rail.day.2026-09-13 / rail.older / agents.codex.ended")
         let yesterday = [FakeData.lostId, FakeData.yesterdayId].compactMap(chain)
         expect("words: newest title skips the empty one", RailWords.newestTitle(yesterday) ?? "nil", "Open the PR for the landing refresh and read me the diff summ")
         expect("words: tips", RailWords.olderTip(count: 31, since: "Aug 2") + " / " + RailWords.jarheadTip(active: 7, archived: 2, trashed: 2) + " / " + RailWords.agentsTip(alive: 7, over: 6),
-               "Every day before yesterday · 31 · since Aug 2 / 7 conversations · 2 archived · 2 in the Trash / 7 alive · 6 over")
+               "Every day before yesterday · 31 · since Aug 2 / 7 conversations · 2 archived · 2 in the Trash / 7 alive · 6 ended")
         // A day no rail shows (never today's or yesterday's: the memory would open a real head in the shot). The
         // harness runs with `persists = false`, so the pin turns persistence on for two writes — a day id leaves
         // no key, a control id leaves one — and puts both back.
@@ -4540,7 +4540,7 @@ extension PreviewDelegate {
                "snoozed · rest / deferred · rest / billed · speaking / ringing · speaking")
         let verbs = [AutomationWords.snooze, AutomationWords.done, AutomationWords.skip, AutomationWords.pause, AutomationWords.resume, AutomationWords.runNow,
                      AutomationWords.rename, AutomationWords.moveToTrash, AutomationWords.restore, AutomationWords.add, AutomationWords.addRecipe]
-        expect("automations: the verbs", verbs.joined(separator: " · "), "Snooze · Done · Skip · Pause · Resume · Run now · Rename · Move to Trash · Restore · Add… · Add recipe…")
+        expect("automations: the verbs", verbs.joined(separator: " · "), "Snooze · Done · Skip · Pause · Resume · Run Now · Rename · Move to Trash · Restore · Add… · Add Recipe…")
         let forbidden = verbs.filter { $0.contains("Delete") || $0.contains("Cancel") }
         expect("automations: never Delete, never Cancel", forbidden.isEmpty ? "none" : forbidden.joined(separator: ","), "none")
         expect("automations: section · honest line · empty", [AutomationWords.section, AutomationWords.honest, AutomationWords.empty].joined(separator: " | "),

@@ -479,12 +479,12 @@ public enum BrainKind: String, Codable, CaseIterable {
     /// One line for a picker: what it needs.
     public var needs: String {
         switch self {
-        case .auto: return "Whatever is signed in on this Mac (Codex, Claude Code) or a key you add."
+        case .auto: return "A signed-in Codex or Claude Code on this Mac, or a key you add."
         case .codex: return "Your ChatGPT or Codex login on this Mac."
         case .claudeCode: return "Your Claude Code login on this Mac."
         case .anthropicApi: return "An Anthropic API key."
         case .openaiResponses: return "The OpenAI key you already use for the voice."
-        case .openaiCompatible: return "A base URL and a key: OpenRouter, vLLM, a hosted server. For Ollama or LM Studio on this Mac, pick Local model."
+        case .openaiCompatible: return "A base URL and a key for OpenRouter, vLLM or another server. For Ollama or LM Studio on this Mac, pick Local model."
         case .local: return "A model on this Mac through Ollama or LM Studio. Everything but the voice stays here."
         }
     }

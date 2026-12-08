@@ -73,7 +73,7 @@ final class WakeGate {
     private var connected: Bool
     private var micGranted = false
     private(set) var speechAuthorized = false
-    private var speechDetail = "Speech Recognition not requested yet"
+    private var speechDetail = "Speech Recognition not asked yet"
     private var voiceAudioActive = false
     private let enabledByEnvironment: Bool
 
@@ -264,7 +264,7 @@ final class WakeGate {
         if normalizedPhrases().isEmpty { return setOff("no wake phrases") }
         if !WakeGate.listens(in: inputs.phase) {
             leaveGranting()
-            return setOff("awake")
+            return setOff("Jarhead is awake")
         }
         // The wake we sent did not open a session: go back to listening rather than hang.
         if mode == .granting, inputs.phase == .error { leaveGranting() }
@@ -278,7 +278,7 @@ final class WakeGate {
         if settings.auth == .none, !warnedNoAuth {
             // Configured to trust the word alone (settings.wake.auth = none). Say so, once per launch.
             warnedNoAuth = true
-            state.toast("Wake authentication is off: the wake word alone will open the session.", tone: .warn)
+            state.toast("Wake authentication is off, so the wake word alone opens the session.", tone: .warn)
         }
         if !listenerRunning {
             listener.start()
@@ -457,7 +457,7 @@ final class WakeGate {
         guard inputs.wake.enabled, WakeGate.listens(in: inputs.phase) else { return false }
         NSLog("Wake: wake requested by %@", source)
         guard connected else {
-            state.toast("Can't wake: the daemon is not connected.", tone: .warn)
+            state.toast("Jarhead can't wake while the daemon is not connected.", tone: .warn)
             return true
         }
         if let until = lockedUntil, until > Date() {
@@ -499,9 +499,9 @@ final class WakeGate {
         }
         guard useOwner || usePassphrase else {
             // Nothing to check against: stay shut rather than open the session unguarded.
-            deny(reason: "no passphrase set and no Touch ID or password available",
+            deny(reason: "no passphrase, Touch ID or password to check",
                  say: "I can't check it's you. Set a passphrase first.", countsAsFailure: false)
-            state.toast("Wake word heard, but there is nothing to authenticate with. Set a passphrase under Set Up… › Wake word, or enable Touch ID.", tone: .warn)
+            state.toast("Jarhead heard the wake word but cannot check it is you. Set a passphrase in Setup › Wake, or turn on Touch ID.", tone: .warn)
             return
         }
 
@@ -522,7 +522,7 @@ final class WakeGate {
             let prompt = owner.prompt()
             ownerAuth = prompt
             Task { @MainActor [weak self] in
-                let ok = await prompt.evaluate(reason: "wake Jarhead")
+                let ok = await prompt.evaluate(reason: "wake up")
                 self?.ownerAuthFinished(ok, prompt: prompt)
             }
         }
@@ -667,7 +667,7 @@ final class WakeGate {
             try? await Task.sleep(nanoseconds: UInt64(watchdog * 1_000_000_000))
             guard !Task.isCancelled, let self, self.mode == .granting else { return }
             self.mode = .idle
-            self.state.toast(resuming ? "Said the word, but the engine did not resume." : "Said the word and authenticated, but the engine did not wake.", tone: .warn)
+            self.state.toast(resuming ? "Jarhead heard the word but did not resume." : "Jarhead checked it was you but did not wake.", tone: .warn)
             self.update()
         }
     }
@@ -763,7 +763,7 @@ final class WakeGate {
         let settings = inputs.wake
         guard settings.enabled, WakeGate.listens(in: inputs.phase), mode != .granting else { return }
         guard connected else {
-            state.toast("Can't wake: the daemon is not connected.", tone: .warn)
+            state.toast("Jarhead can't wake while the daemon is not connected.", tone: .warn)
             return
         }
         if WakeGate.isPaused(inputs.phase) {
@@ -775,7 +775,7 @@ final class WakeGate {
             return
         }
         guard settings.auth != .touchId || !owner.available() else {
-            state.toast("Wake authentication is set to \(owner.name()); the passphrase is not accepted.", tone: .warn)
+            state.toast("Wake authentication is set to \(owner.name()), so a typed passphrase is not accepted.", tone: .warn)
             return
         }
         if let until = lockedUntil, until > Date() {

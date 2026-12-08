@@ -939,14 +939,14 @@ extension AppState {
 /// session's close reason. The engine records a `SleepCause` ("dock", "pause-decayed"); Kevin
 /// reads why it slept.
 public enum SleepCauseFormat {
-    /// "said" → "said", "dock" → "dropped in the dock", "shutdown" → "quit"; a cause this
+    /// "said" → "said", "dock" → "sent to the notch", "shutdown" → "quit"; a cause this
     /// build does not know is kept as recorded rather than guessed at.
     public static func words(_ cause: String) -> String {
         switch cause {
         case "said": return "said"
         case "idle": return "idle"
-        case "dock": return "dropped in the dock"
-        case "pause-decayed": return "pause decayed"
+        case "dock": return "sent to the notch"
+        case "pause-decayed": return "pause ran out"
         case "brain-changed": return "brain changed"
         case "command": return "sleep command"
         case "stop": return "stopped"
@@ -955,7 +955,7 @@ public enum SleepCauseFormat {
         }
     }
 
-    /// "asleep · dropped in the dock"
+    /// "asleep · sent to the notch"
     public static func line(_ cause: String) -> String { "asleep · " + words(cause) }
 
     /// The engine's close label for a sleep, "sleep:<cause>" (Engine.fallAsleep → closeWithDeadline),
@@ -1261,7 +1261,7 @@ public struct Toast: Identifiable, Equatable {
 
 /// The echo fuse's one line (design12); in Model so the bench compiles without UI/.
 public enum AudioFuseWords {
-    public static let heardHimself = "heard himself · muted · Recording off?"
+    public static let heardHimself = "It heard itself and muted, so check Recording"
 }
 
 // MARK: - Transport
@@ -1310,9 +1310,9 @@ extension AppState {
     /// Sites append their own key: "(⌘P)" in the Console, "(⌥⇧Space)" elsewhere.
     public nonisolated static func transportLabel(for phase: Phase) -> (symbol: String, help: String) {
         switch transportPress(for: phase) {
-        case .go: return phase == .paused ? ("play.fill", "Go: resume with the context") : ("play.fill", "Go")
-        case .pause: return ("pause.fill", "Pause: the meter stops, the conversation is kept")
-        case .stop: return ("ellipsis", "Connecting: press to stop")
+        case .go: return phase == .paused ? ("play.fill", "Resume with the context") : ("play.fill", "Go")
+        case .pause: return ("pause.fill", "Pause the meter and keep the context")
+        case .stop: return ("ellipsis", "Press to stop connecting")
         }
     }
 
@@ -1406,7 +1406,7 @@ public enum TransportFormat {
     /// The paused line, everywhere it is shown: the meter stopped, the conversation
     /// kept, the decay to sleep counting down (tick it with a TimelineView).
     public static func pausedLine(_ pause: PauseInfo, now: Date) -> String {
-        "Paused · meter stopped · resumes with context · " + sleepsIn(pause.sleepsAt, now: now)
+        "The meter is stopped and the context is kept · " + sleepsIn(pause.sleepsAt, now: now)
     }
 }
 

@@ -221,7 +221,7 @@ test("compatible brain: the OpenAI key never leaves for a non-OpenAI host; only 
   assert.match(lan.warning ?? "", /plain http to 192\.168\.1\.20/);
   const pub = resolveCompatibleApiKey({ baseUrl: "http://example.com/v1", explicitKey: "sk-or-x", openaiKey: openai });
   assert.equal(pub.apiKey, undefined);
-  assert.match(pub.warning ?? "", /refusing to send an API key over plain http to example\.com/);
+  assert.match(pub.warning ?? "", /^Brain key not sent to example\.com over plain http: /);
   assert.deepEqual(resolveCompatibleApiKey({ baseUrl: undefined, explicitKey: "x", openaiKey: openai }), { apiKey: undefined });
   assert.deepEqual(resolveCompatibleApiKey({ baseUrl: "not a url", explicitKey: "x", openaiKey: openai }), { apiKey: undefined });
 

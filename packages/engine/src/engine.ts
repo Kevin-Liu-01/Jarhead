@@ -117,6 +117,11 @@ function lostWords(kind: SelectableBrain | undefined, label: string, o: { readon
   return `${label}${o.brain ? " brain" : ""} is signed out`;
 }
 
+/** A raw reason closed as a sentence of a problem row: its own full stop or ellipsis kept, else one added. */
+function asSentence(text: string): string {
+  return /[.!?…]$/.test(text) ? text : `${text}.`;
+}
+
 /**
  * Why a brain failed a task, when the cause is the brain itself and not the task (E-SIGNEDOUT). `quota`: a usage
  * limit or a quota that lasts hours or needs billing (Codex's "try again in 2 hours", OpenAI's insufficient_quota).
@@ -1222,7 +1227,7 @@ export class Engine extends EventEmitter<EngineEvents> {
       const bad = Engine.keptAsidePath(this.settingsPath());
       try {
         renameSync(this.settingsPath(), bad);
-        this.settingsBad = { text: `settings.json could not be read (${(e as Error).message}). It is kept as ${basename(bad)}. Jarhead runs on the defaults.`, path: bad };
+        this.settingsBad = { text: `settings.json could not be read: ${asSentence((e as Error).message)} Jarhead runs on the defaults and kept it as ${basename(bad)}.`, path: bad };
         log.warn(`settings unreadable: ${(e as Error).message}; moved to ${bad}`);
       } catch (moveError) {
         log.warn(`settings unreadable: ${(e as Error).message}; could not move it aside (${(moveError as Error).message})`);
@@ -1308,12 +1313,12 @@ export class Engine extends EventEmitter<EngineEvents> {
     // delegation), so a pick while awake is silent until the next session — say so, and name
     // the verb that reopens now (Switch now → voice.reopen, Kevin-pressed only: never a paid start on a menu browse).
     if (!o.quiet && (this.live || this.connecting) && (before.voice !== this.settings.voice || before.accent !== this.settings.accent || before.language !== this.settings.language)) {
-      this.toast(`${Engine.voiceLine(this.settings.voice, this.settings.accent)} at the next wake · Switch now`, "info");
+      this.toast(`${Engine.voiceLine(this.settings.voice, this.settings.accent)} at the next wake · Switch Now`, "info");
     }
     try {
       writeFileAtomic(this.settingsPath(), JSON.stringify(this.settings, null, 2));
     } catch (e) {
-      this.problem(`could not save settings: ${(e as Error).message}`);
+      this.problem(`Settings not saved: ${(e as Error).message}`);
     }
     this.scheduleSnapshot();
   }
@@ -1464,7 +1469,7 @@ export class Engine extends EventEmitter<EngineEvents> {
 
   private async probeHands(): Promise<void> {
     if (!this.hands.available) {
-      this.problemOf("hands.helper", `hands helper not built (${this.config.handsBin}); run pnpm build:hands`, Engine.HANDS_REMEDY);
+      this.problemOf("hands.helper", `Hands not built: Run pnpm build:hands to make ${this.config.handsBin}.`, Engine.HANDS_REMEDY);
       return;
     }
     try {
@@ -1484,18 +1489,18 @@ export class Engine extends EventEmitter<EngineEvents> {
           this.scheduleSnapshot();
           return;
         } catch (again) {
-          this.problemOf("hands.helper", `hands helper failed: ${(again as Error).message}`, Engine.HANDS_REMEDY);
+          this.problemOf("hands.helper", `Hands failed: ${(again as Error).message}`, Engine.HANDS_REMEDY);
           this.scheduleSnapshot();
           return;
         }
       }
-      this.problemOf("hands.helper", `hands helper failed: ${(e as Error).message}`, Engine.HANDS_REMEDY);
+      this.problemOf("hands.helper", `Hands failed: ${(e as Error).message}`, Engine.HANDS_REMEDY);
     }
     this.scheduleSnapshot();
   }
 
   /** The one thing to press for a hands problem: a fresh helper process (`retryProblem("hands.helper")`). */
-  private static readonly HANDS_REMEDY: ProblemRemedy = { label: "Restart helper", command: { type: "problem.retry", kind: "hands.helper" } };
+  private static readonly HANDS_REMEDY: ProblemRemedy = { label: "Restart Hands", command: { type: "problem.retry", kind: "hands.helper" } };
 
   // ---------------------------------------------------------- permissions
   //
@@ -1569,10 +1574,10 @@ export class Engine extends EventEmitter<EngineEvents> {
    * and does nothing until it is removed and the app asks again.
    */
   static readonly PERMISSION_PROBLEMS: Record<HelperPermissionKind, string> = {
-    accessibility: "Accessibility not granted: clicks and typing will silently do nothing until it is (if System Settings already shows Jarhead on, that row is from an earlier build: remove it and press Request)",
-    screenRecording: "Screen Recording not granted: screenshots will fail until it is (if System Settings already shows Jarhead on, remove that row and press Request)",
-    inputMonitoring: "Input Monitoring not granted: the keys Jarhead watches for while you circle or dictate will not arrive until it is (System Settings › Privacy & Security › Input Monitoring; if it already shows Jarhead on, that row is from an earlier build: remove it and ask again)",
-    fullDiskAccess: "Full Disk Access not granted: files under Desktop/Documents/Downloads/Mail/Safari will fail with EPERM until Jarhead.app is added in System Settings › Privacy & Security › Full Disk Access (if it already shows Jarhead on, that row is from an earlier build: remove it and add the app again)",
+    accessibility: "Accessibility not granted: Jarhead cannot click or type. If System Settings already shows Jarhead on, remove it and press Request.",
+    screenRecording: "Screen Recording not granted: Jarhead cannot take screenshots. If System Settings already shows Jarhead on, remove it and press Request.",
+    inputMonitoring: "Input Monitoring not granted: Jarhead misses the keys you press while you circle or dictate. Turn it on in System Settings › Privacy & Security › Input Monitoring. If Jarhead already shows on there, remove it and press Request.",
+    fullDiskAccess: "Full Disk Access not granted: Jarhead cannot read your Desktop, Documents, Downloads, Mail or Safari files. Add Jarhead.app in System Settings › Privacy & Security › Full Disk Access. If Jarhead already shows on there, remove it and add it again.",
   };
 
   /** What a grant that just appeared means, for the toast. */
@@ -1592,14 +1597,14 @@ export class Engine extends EventEmitter<EngineEvents> {
    * `jarhead status` and Setup's `missingRequired` name the same kinds.
    */
   static readonly PERMISSION_CATALOGUE: Record<PermissionKind, Omit<PermissionInfo, "kind" | "grant" | "checkedAt">> = {
-    microphone: { ask: "prompt", required: true, label: "Microphone", why: "without it Jarhead cannot hear you" },
-    speechRecognition: { ask: "prompt", required: true, label: "Speech Recognition", why: "the wake word and the on-device ear run on it" },
-    screenRecording: { ask: "prompt", required: true, label: "Screen Recording", why: "screenshots, and the screen Jarhead looks at" },
-    accessibility: { ask: "prompt", required: true, label: "Accessibility", why: "clicks, typing, reading controls" },
-    inputMonitoring: { ask: "prompt", required: true, label: "Input Monitoring", why: "the keys watched while you circle or dictate" },
-    automation: { ask: "perApp", required: true, label: "Automation", why: "the browser fast path and the AppleScript tool" },
-    fullDiskAccess: { ask: "settings", required: true, label: "Full Disk Access", why: "Mail, Safari, Messages and every folder without a prompt of its own" },
-    notifications: { ask: "prompt", required: false, label: "Notifications", why: "a banner when a task finishes in the background" },
+    microphone: { ask: "prompt", required: true, label: "Microphone", why: "so Jarhead can hear you" },
+    speechRecognition: { ask: "prompt", required: true, label: "Speech Recognition", why: "so Jarhead hears its name on this Mac" },
+    screenRecording: { ask: "prompt", required: true, label: "Screen Recording", why: "so Jarhead can see the screen" },
+    accessibility: { ask: "prompt", required: true, label: "Accessibility", why: "so Jarhead can click, type and read apps" },
+    inputMonitoring: { ask: "prompt", required: true, label: "Input Monitoring", why: "so Jarhead's typing lands and it notices yours" },
+    automation: { ask: "perApp", required: true, label: "Automation", why: "so Jarhead can drive the browser and other apps" },
+    fullDiskAccess: { ask: "settings", required: true, label: "Full Disk Access", why: "so Jarhead can open any folder without a prompt" },
+    notifications: { ask: "prompt", required: false, label: "Notifications", why: "a banner when a task finishes while you are away" },
     camera: { ask: "prompt", required: false, label: "Camera", why: "looking at something you hold up" },
     contacts: { ask: "prompt", required: false, label: "Contacts", why: "names and addresses when you say who" },
     calendars: { ask: "prompt", required: false, label: "Calendars", why: "what is on today, adding events" },
@@ -1733,7 +1738,7 @@ export class Engine extends EventEmitter<EngineEvents> {
     if (advance) await this.promptNext();
   }
 
-  private static readonly MICROPHONE_PROBLEM = "Microphone access denied; Jarhead cannot hear you";
+  private static readonly MICROPHONE_PROBLEM = "Microphone access denied: Jarhead cannot hear you";
 
   /** The microphone is the app's to read: its problem line follows the grant the app reports. */
   private microphoneProblem(state: Grant): void {
@@ -1759,14 +1764,14 @@ export class Engine extends EventEmitter<EngineEvents> {
 
   /**
    * The one button for a missing grant: "Request" where a prompt exists (the helper asks
-   * for Accessibility and Screen Recording; the app asks for the rest), "Open pane" where
+   * for Accessibility and Screen Recording; the app asks for the rest), "Open Pane" where
    * only System Settings grants it (Full Disk Access; a denied microphone — the app opens
    * the pane for a kind that cannot be prompted again). Both are the `request-permission`
    * command the surfaces already route (AppDelegate answers the app-owned kinds itself).
    */
   static permissionRemedy(kind: PermissionKind): ProblemRemedy {
     const ask = Engine.PERMISSION_CATALOGUE[kind].ask;
-    return { label: ask === "settings" || kind === "microphone" ? "Open pane" : "Request", command: { type: "request-permission", which: kind } };
+    return { label: ask === "settings" || kind === "microphone" ? "Open Pane" : "Request", command: { type: "request-permission", which: kind } };
   }
 
   /**
@@ -1938,7 +1943,7 @@ export class Engine extends EventEmitter<EngineEvents> {
     if (this.connecting && this.connectDone) await this.connectDone;
     // Nothing open (asleep, paused, a handshake that failed): the next session opens on the brain in use.
     if (this.live !== live || !live.session || this.connecting || this.pauseInfo || this.sleeping) return;
-    this.toast("brain changed; reconnecting the voice session", "info");
+    this.toast("brain changed · reconnecting", "info");
     await this.pause({ quiet: true });
     const pause = this.pauseInfo;
     if (!pause) return; // a sleep raced the pause: nothing is held
@@ -2018,9 +2023,9 @@ export class Engine extends EventEmitter<EngineEvents> {
         if (r.status === 404) this.problemOf("voice.key", noLiveModelLine(this.config.liveModel), Engine.SETUP_REMEDY);
         // The key answered: a missing or stale key is not the problem any more; nor is reaching the host.
         if (r.status === 200) this.clearProblems("voice.key");
-        this.clearProblems("voice.connection", (t) => t.startsWith("could not reach api.openai.com"));
+        this.clearProblems("voice.connection", (t) => t.startsWith("api.openai.com unreachable"));
       } catch (e) {
-        this.problemOf("voice.connection", `could not reach api.openai.com: ${(e as Error).message}`, Engine.PROBE_REMEDY);
+        this.problemOf("voice.connection", `api.openai.com unreachable: ${(e as Error).message}`, Engine.PROBE_REMEDY);
         openaiKey = "unchecked";
       }
     }
@@ -2251,10 +2256,10 @@ export class Engine extends EventEmitter<EngineEvents> {
         // The pick resolved and the server still refused: the heal timer waits for the server to change; Retry and a settings change do not.
         this.localRefusedOn = problem.refused ? Engine.localServerIdentity(this.localStatus) : undefined;
         this.problemOf("brain.local", problem.text, problem.remedy);
-        this.problemOf("brain.unavailable", `Local brain unavailable (${detail}); using the OpenAI backend instead, so until it is back the brain's work goes to OpenAI too. Memory stays local.`, Engine.BRAIN_REMEDY);
+        this.problemOf("brain.unavailable", `Local brain unavailable: ${asSentence(detail)} Until it is back, the brain's work goes to OpenAI, and memory stays on this Mac.`, Engine.BRAIN_REMEDY);
         return;
       }
-      this.problemOf("brain.unavailable", `${label} brain unavailable (${detail}); ${walks ? "trying the next backend" : "using the OpenAI backend instead"}`, Engine.BRAIN_REMEDY);
+      this.problemOf("brain.unavailable", `${label} brain unavailable: ${asSentence(detail)} ${walks ? "Jarhead tries another." : "Jarhead uses OpenAI instead."}`, Engine.BRAIN_REMEDY);
     };
     /**
      * The first to land of: every start still running, in the walk's order (so the higher one wins a tie), then the
@@ -2357,10 +2362,10 @@ export class Engine extends EventEmitter<EngineEvents> {
     this.passedRows = [];
     const kind = this.brain?.kind;
     const using = kind === undefined ? undefined : kind in BRAIN_LABELS ? BRAIN_LABELS[kind as SelectableBrain] : kind;
-    const meanwhile = using ? ` Using ${using} meanwhile.` : "";
+    const meanwhile = using ? ` Jarhead uses ${using} meanwhile.` : "";
     for (const [skipped, s] of this.brainPassed) {
       const label = BRAIN_LABELS[skipped];
-      const text = s.failure === "auth" ? `${lostWords(skipped, label)} (${s.why}). ${SIGN_IN_HINTS[skipped]}${meanwhile}` : `${label} hit its usage limit (${s.why}). Press Retry once it resets.${meanwhile}`;
+      const text = s.failure === "auth" ? `${lostWords(skipped, label)}: ${asSentence(s.why)} ${SIGN_IN_HINTS[skipped]}${meanwhile}` : `${label} hit its usage limit: ${asSentence(s.why)} Press Retry once it resets.${meanwhile}`;
       this.passedRows.push(text);
       this.problemOf("brain.unavailable", text, Engine.BRAIN_REMEDY);
     }
@@ -2379,7 +2384,7 @@ export class Engine extends EventEmitter<EngineEvents> {
     const current = outranks && x.rank < (this.pendingSwap?.rank ?? Number.POSITIVE_INFINITY);
     if (!r.ready || !current) {
       void x.brain.stop().catch(() => undefined);
-      if (!r.ready && outranks) this.problemOf("brain.unavailable", `${x.label} brain unavailable (${r.detail})`, Engine.BRAIN_REMEDY);
+      if (!r.ready && outranks) this.problemOf("brain.unavailable", `${x.label} brain unavailable: ${r.detail}`, Engine.BRAIN_REMEDY);
       else if (!r.ready) log.info(`auto: ${x.label} could not start (${r.detail}); a brain that outranks it is in use`);
       return;
     }
@@ -2447,10 +2452,10 @@ export class Engine extends EventEmitter<EngineEvents> {
     const id = this.settings.brainModel.trim() || status.picked || "";
     const model = status.models.find((m) => m.id === id);
     if (model?.contextLength !== undefined && model.contextLength < LOCAL_NUM_CTX_MIN) {
-      this.problemOf("brain.local", `Local brain: ${model.id}'s window is ${Math.round(model.contextLength / 1024)}k tokens; Jarhead's tools alone are ~11k. Pick a larger model.`, Engine.SETUP_REMEDY);
+      this.problemOf("brain.local", `Local brain: ${model.id}'s window is ${Math.round(model.contextLength / 1024)}k tokens, but Jarhead's tools need ~11k. Pick a larger model.`, Engine.SETUP_REMEDY);
     }
     const host = hostOf(status.baseUrl);
-    if (host && !isLoopbackHost(host)) this.problemOf("brain.probe", `Local brain on ${new URL(status.baseUrl).host}: leaves this Mac for your network`);
+    if (host && !isLoopbackHost(host)) this.problemOf("brain.probe", `Local brain on ${new URL(status.baseUrl).host}: Your words leave this Mac.`);
   }
 
   /**
@@ -2540,15 +2545,15 @@ export class Engine extends EventEmitter<EngineEvents> {
       if (failure === "quota") {
         // A usage limit or a quota lasts hours or needs billing: a minute does not clear it. The server's own words
         // say when it resets, when they say.
-        this.raiseBrainRow(`${label} brain hit its usage limit (${why}). Try again later.`);
+        this.raiseBrainRow(`${label} brain hit its usage limit: ${asSentence(why)} Try again later.`);
         return undefined;
       }
       const hint = kind ? SIGN_IN_HINTS[kind] : "Sign it in, then press Retry.";
-      this.raiseBrainRow(`${lostWords(kind, label, { brain: true })} (${why}). ${hint}`);
+      this.raiseBrainRow(`${lostWords(kind, label, { brain: true })}: ${asSentence(why)} ${hint}`);
       this.scheduleSnapshot();
       return `${lostWords(kind, label)}. ${hint}`;
     }
-    this.raiseBrainRow(failure === "rate" ? `${label} brain is rate limited (${why}). Try again in a minute.` : `${label} brain could not reach its server (${why}).`);
+    this.raiseBrainRow(failure === "rate" ? `${label} brain is rate limited: ${asSentence(why)} Try again in a minute.` : `${label} brain could not reach its server: ${asSentence(why)}`);
     return undefined;
   }
 
@@ -2659,7 +2664,7 @@ export class Engine extends EventEmitter<EngineEvents> {
     if (this.live || this.connecting) return;
     if (!this.config.openaiApiKey) {
       this.endVoiceReconnect();
-      this.problemOf("voice.key", "OPENAI_API_KEY is missing; set it in ~/.jarhead/env (Setup › Voice writes it)", Engine.SETUP_REMEDY);
+      this.problemOf("voice.key", "OPENAI_API_KEY missing: Add it in Setup › Voice or ~/.jarhead/env.", Engine.SETUP_REMEDY);
       this.setPhase("error");
       return;
     }
@@ -2756,7 +2761,7 @@ export class Engine extends EventEmitter<EngineEvents> {
         // A reconnect that failed is not reconnecting any more: its counting row ends here, so
         // the failed start's own line (with Retry → go) stands and tick() does not rewrite it.
         this.endVoiceReconnect();
-        this.voiceProblem(`could not start a Live session: ${(e as Error).message}`, Engine.GO_REMEDY);
+        this.voiceProblem(`Voice session failed to start: ${(e as Error).message}`, Engine.GO_REMEDY);
         this.setPhase("error");
         // The conversation the server cut is not lost with the failed start: Kevin's Go (or Retry)
         // carries it on with the same continuity — the network being down is the common case here.
@@ -3215,7 +3220,7 @@ export class Engine extends EventEmitter<EngineEvents> {
     live.on("error", (e, cid) => {
       if (!current()) return;
       log.warn(`live error${cid ? ` (${cid})` : ""}: ${e.message}`);
-      if (!/context_injection_incomplete/.test(e.message)) this.voiceProblem(`voice: ${e.message}`);
+      if (!/context_injection_incomplete/.test(e.message)) this.voiceProblem(`Voice: ${e.message}`);
       // An error with no `closed` behind it stops the session clock; the wall clock (ORPHAN_MS, here and on every tick) finalises what was left open.
       this.transcript.settle(live.nowMs, this.now());
     });
@@ -3250,8 +3255,8 @@ export class Engine extends EventEmitter<EngineEvents> {
         return;
       }
       if (this.wantAwake && !this.pauseInfo && (reason === "expired" || reason === "connection_lost")) {
-        this.toast(reason === "expired" ? "session expired; reconnecting" : "connection lost; reconnecting", "warn");
-        this.noteVoiceReconnect(reason === "expired" ? "session expired" : "connection lost");
+        this.toast(reason === "expired" ? "session expired · reconnecting" : "connection lost · reconnecting", "warn");
+        this.noteVoiceReconnect(reason === "expired" ? "Session expired" : "Connection lost");
         // The new session carries the conversation: the dead one's id as `resumedFrom`
         // (one chain in the Console, the grants stay), its last lines under `# Continuity`
         // (the "reconnected" wording), and a `resume` row. Usage is the closed event's
@@ -4263,7 +4268,7 @@ export class Engine extends EventEmitter<EngineEvents> {
 
   private async pauseThread(threadId: string): Promise<void> {
     if (threadId === MAIN_THREAD_ID) {
-      this.toast("the main thread pauses with the transport (Pause)", "info");
+      this.toast("press Pause to pause the main thread", "info");
       return;
     }
     const t = this.threads.get(threadId) ?? this.threads.table.byNameLive(threadId);
@@ -4288,8 +4293,8 @@ export class Engine extends EventEmitter<EngineEvents> {
 
   /**
    * The Console's Allow / Deny on a thread's pane (`thread.answer`). A yes arms ONLY when that thread's question
-   * is the one on the floor — for "main", the main lane's — else it is refused ("another question is on the
-   * floor: <Name>'s"): a click on Slack's pane never says yes to Spotify's action. A no forgets that lane's
+   * is the one on the floor — for "main", the main lane's — else it is refused ("answer <Name>'s question
+   * first"): a click on Slack's pane never says yes to Spotify's action. A no forgets that lane's
    * question alone. Never a default keyboard action anywhere.
    */
   private async answerThread(threadId: string, yes: boolean): Promise<void> {
@@ -4315,7 +4320,7 @@ export class Engine extends EventEmitter<EngineEvents> {
         return;
       }
       if (floor.laneId !== ThreadAwareRunner.ACTOR) {
-        this.toast(`another question is on the floor: ${floor.name}'s`, "warn");
+        this.toast(`answer ${floor.name}'s question first`, "warn");
         log.info(`thread.answer yes main refused: the floor is ${floor.name}'s`);
         return;
       }
@@ -4344,7 +4349,7 @@ export class Engine extends EventEmitter<EngineEvents> {
     const t0 = performance.now();
     const t = this.threads.get(threadId);
     const ok = t ? await this.threads.followUp(t.id, text) : false;
-    if (!ok) this.toast(t ? `${t.name} is not live` : "no such thread", "warn");
+    if (!ok) this.toast(t ? `${t.name} has ended` : "no such thread", "warn");
     log.info(`thread.say ${t?.name ?? threadId}: ${ok ? "a follow-up turn" : "refused"} in ${Math.round(performance.now() - t0)} ms`);
   }
 
@@ -4678,7 +4683,7 @@ export class Engine extends EventEmitter<EngineEvents> {
       }
       this.emit("event", { type: "agent.transcript", transcript: { agentId, ...page, live: entry?.unwatch !== undefined }, mode: "prepend" });
     } catch (e) {
-      this.toast(`no older turns for ${agentId}: ${(e as Error).message}`, "warn");
+      this.toast(`could not load earlier messages for ${agentId}: ${(e as Error).message}`, "warn");
     }
   }
 
@@ -5474,7 +5479,7 @@ export class Engine extends EventEmitter<EngineEvents> {
     this.ledger.append({ at: this.now(), type: "dictation", state: "stopped", reason } as unknown as LedgerRow);
     if (reason !== "asleep") {
       this.live?.appendInstructions(null, reason === "refused" ? `Dictation stopped: the focused field is a password field or a hands-off app, so nothing was typed. Tell ${this.userName} in one sentence.` : `${this.userName} stopped dictating. Say "done" and carry on.`);
-      this.toast(reason === "refused" ? "dictation stopped: that field is off limits" : "dictation ended", reason === "refused" ? "warn" : "info");
+      this.toast(reason === "refused" ? "dictation stopped · that field is off limits" : "dictation ended", reason === "refused" ? "warn" : "info");
     }
     this.recomputePhase();
   }
@@ -6117,7 +6122,7 @@ export class Engine extends EventEmitter<EngineEvents> {
       const heard = this.lastHeardAt > this.lastAddressedAt ? `; the room was heard ${Math.round((now - this.lastHeardAt) / 1000)} s ago` : "";
       const span = byCeiling ? `${Math.round(ceilingMs / 60_000)} min (the ceiling; words that name Jarhead do not count)` : `${Math.round(limitMs / 60_000)} min${limitMs === idleMs ? "" : " (the ceiling)"}`;
       log.info(`no addressed turn for ${span}${heard}; sleeping`);
-      this.toast("asleep · tap the orb to wake", "info");
+      this.toast("asleep · press Go", "info");
       void this.fallAsleep("idle");
     }
     // A pause nobody resumed decays to sleep: the held conversation is let go.
@@ -6505,7 +6510,7 @@ export class Engine extends EventEmitter<EngineEvents> {
           try {
             await this.pool.restartAll();
           } catch (e) {
-            this.problemOf("hands.helper", `hands helper failed: ${(e as Error).message}`, Engine.HANDS_REMEDY);
+            this.problemOf("hands.helper", `Hands failed: ${(e as Error).message}`, Engine.HANDS_REMEDY);
             return;
           }
         }
@@ -6607,7 +6612,7 @@ export class Engine extends EventEmitter<EngineEvents> {
 
   /** What Fix the Dock says while a helper's tile stands: the plist half is done (or was clean); the tile is the helper's to lose. */
   private static dockHelperToast(written: boolean): string {
-    return `${written ? "Dock written" : "Dock unchanged"} · the helper's tile returns while it lives; rebuild (pnpm build:mac) and relaunch`;
+    return `${written ? "Dock written" : "Dock unchanged"} · the extra tile stays until you run pnpm build:mac and relaunch Jarhead`;
   }
 
   /** Read the Dock (one `defaults export`, no write) and the running helpers (one `lsappinfo list`), and set or clear the `dock` row from what they say. */
@@ -6753,7 +6758,7 @@ export class Engine extends EventEmitter<EngineEvents> {
     const mb = Math.round(free / 1_048_576);
     if (low) {
       if (!this.diskLow) log.warn(`disk low: ${mb} MB free on ${this.config.stateDir} (floor ${Math.round(Engine.DISK_LOW_BYTES / 1_048_576)} MB); screenshots are skipped until space returns`);
-      this.replaceProblem("disk.low", `Disk low: ${mb} MB free on ${this.config.stateDir}; screenshots are not being saved`, { label: "Reveal shots", open: join(this.config.stateDir, "shots") });
+      this.replaceProblem("disk.low", `Disk low: ${mb} MB free on ${this.config.stateDir}, so screenshots are not saved`, { label: "Reveal Shots", open: join(this.config.stateDir, "shots") });
     } else {
       if (this.diskLow) log.info(`disk ok again: ${mb} MB free on ${this.config.stateDir}`);
       this.clearProblems("disk.low");
@@ -6766,7 +6771,7 @@ export class Engine extends EventEmitter<EngineEvents> {
   private noteVoiceReconnect(label: string): void {
     this.voiceReconnectSince = this.now();
     this.voiceReconnectLabel = label;
-    this.replaceProblem("voice.connection", `${label} · reconnecting`, Engine.GO_REMEDY);
+    this.replaceProblem("voice.connection", `${label}: reconnecting`, Engine.GO_REMEDY);
   }
 
   /**
@@ -6793,7 +6798,7 @@ export class Engine extends EventEmitter<EngineEvents> {
         this.endVoiceReconnect();
       } else {
         const seconds = Math.max(1, Math.round((now - this.voiceReconnectSince) / 1000));
-        this.replaceProblem("voice.connection", `${this.voiceReconnectLabel} · reconnecting for ${seconds} s`, Engine.GO_REMEDY);
+        this.replaceProblem("voice.connection", `${this.voiceReconnectLabel}: reconnecting for ${seconds} s`, Engine.GO_REMEDY);
       }
     }
     if (this.diskLow && now - this.diskCheckedAt >= Engine.DISK_RECHECK_MS) this.checkDisk();
@@ -6834,7 +6839,7 @@ export class Engine extends EventEmitter<EngineEvents> {
       // unreadable: the row still points at it
     }
     const minutes = Math.round(age / 60_000);
-    this.problemOf("crash", `Jarhead crashed ${minutes < 1 ? "just now" : `${minutes} min ago`} · ${reason.slice(0, 140)}`, { label: "Details", open: newest.path });
+    this.problemOf("crash", `Jarhead crashed ${minutes < 1 ? "just now" : `${minutes} min ago`}: ${reason.slice(0, 140)}`, { label: "Details", open: newest.path });
   }
 
   /**
@@ -7287,7 +7292,7 @@ export class Engine extends EventEmitter<EngineEvents> {
         if (why === "command") this.toast(r.moved.length ? `${r.moved.length} ${r.moved.length === 1 ? "day" : "days"} moved to the Trash` : r.refused.length ? `nothing moved · ${r.refused.length} kept` : "nothing to move", "info");
         result = r;
       } catch (e) {
-        this.problem(`sweep failed: ${(e as Error).message}`);
+        this.problem(`Cleanup failed: ${(e as Error).message}`);
       }
     }
     // Re-read whether or not anything moved: Finder may have emptied the Trash since (Trash.info() is memoised on the folders' mtimes, so an unchanged one costs a few stats).

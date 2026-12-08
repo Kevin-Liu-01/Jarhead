@@ -14,7 +14,7 @@ enum ConsoleMenuWords {
     static func countOf(_ shown: Int, _ total: Int) -> String { "\(shown) of \(total)" }
     static let optionsNoun = "options"
     /// The head a saved value outside the list sits under.
-    static let savedHead = "Saved, not listed"
+    static let savedHead = "Not listed"
     /// The field's accessibility hint.
     static let opensList = "Opens the list"
     /// The popup's accessibility label: "Voice options".
@@ -229,11 +229,11 @@ extension HelpCopy {
     /// no protocol change.
     static func effort(_ level: String) -> String? {
         switch level {
-        case "low": return "Fast: a short think, the cheapest turn"
-        case "medium": return "Balanced: the everyday setting"
-        case "high": return "Deeper: slower, more careful"
-        case "xhigh": return "Slow: a long think before every step"
-        case "max": return "Slowest: everything the model has"
+        case "low": return "Think briefly for the fastest, cheapest answers"
+        case "medium": return "Think as much as an everyday task needs"
+        case "high": return "Think longer for slower, more careful work"
+        case "xhigh": return "Think at length before every step"
+        case "max": return "Think as long as the model can"
         default: return nil
         }
     }

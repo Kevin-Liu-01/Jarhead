@@ -109,7 +109,7 @@ test("APP-8: a settings.json that will not parse is moved to settings.json.bad w
     await engine.start();
     const row = engine.typedProblems().find((p) => p.text.startsWith("settings.json could not be read"));
     assert.ok(row, JSON.stringify(engine.typedProblems()));
-    assert.match(row.text, /It is kept as settings\.json\.bad\. Jarhead runs on the defaults\.$/);
+    assert.match(row.text, /Jarhead runs on the defaults and kept it as settings\.json\.bad\.$/);
     assert.deepEqual(row.remedy, { label: "Reveal", open: `${path}.bad` });
     engine.updateSettings({ voice: "ballad" });
     assert.equal(readFileSync(`${path}.bad`, "utf8"), torn, "the next save never touches the kept file");
@@ -138,7 +138,7 @@ test("APP-8 (review repro): a second unreadable settings.json never overwrites t
       assert.ok(row?.remedy && "open" in row.remedy, JSON.stringify(w.engine.typedProblems()));
       const open = (row.remedy as { open: string }).open;
       assert.equal(readFileSync(open, "utf8"), torn, "the row's Reveal opens the file it names");
-      assert.ok(row.text.includes(`It is kept as ${open.slice(config.stateDir.length + 1)}.`), row.text);
+      assert.ok(row.text.includes(`kept it as ${open.slice(config.stateDir.length + 1)}.`), row.text);
       kept.push(open.slice(config.stateDir.length + 1));
     } finally {
       await w.engine.stop();

@@ -85,7 +85,7 @@ test("a delegation for room talk is recorded, refused and closed silently: no br
   assert.equal(brain.tasks.length, 0, "the room reached the brain");
   assert.deepEqual(sleeps, [], "a goodnight to someone else slept it");
   const rec = d.all().find((x) => x.liveId === "item_room");
-  assert.deepEqual([rec?.status, rec?.summary], ["cancelled", "not addressed: room talk, heard and not run"]);
+  assert.deepEqual([rec?.status, rec?.summary], ["cancelled", "not addressed to Jarhead, so it did not run"]);
   assert.deepEqual(live.sent.map((s) => [s.type, s.id]), [["thinking", "item_room"]], "one silent note on its id, nothing that asks for words");
 });
 

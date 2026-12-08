@@ -46,7 +46,7 @@ test("ear → hands: a partial scrolls after the stability window through the ga
     const d = engine.snapshot().delegations.find((x) => x.liveId === "item_1")!;
     assert.equal(d.status, "done");
     assert.equal(d.summary, "already did it");
-    assert.ok(d.steps.some((s) => s.kind === "note" && /already ran \d+ ms ago on the ear's words/.test(s.text ?? "")));
+    assert.ok(d.steps.some((s) => s.kind === "note" && /already ran \d+ ms ago, as soon as Jarhead heard it/.test(s.text ?? "")));
     assert.deepEqual(live.commentary, ["scrolled down."], "the voice confirms with the reflex's own line");
 
     // A second, different delegation runs its own reflex through the delegator as before.
@@ -125,13 +125,13 @@ test("ear: a typed reflex whose words differ from what Live heard is undone with
         hands.named("type").length === 2 &&
         hands.named("key").some((k) => k.params["combo"] === "cmd+z") &&
         live.instructions.some((i) => /it has been undone/.test(i)) &&
-        (item1()?.steps.some((s) => /reflex mismatch/.test(s.text ?? "")) ?? false),
+        (item1()?.steps.some((s) => /but the request says/.test(s.text ?? "")) ?? false),
     );
     const keys = hands.named("key").map((k) => k.params["combo"]);
     assert.ok(keys.includes("cmd+z"), `⌘Z was pressed (${keys.join(",")})`);
     assert.ok(live.instructions.some((i) => /by reflex but Kevin said something else; it has been undone/.test(i)));
     const d = engine.snapshot().delegations.find((x) => x.liveId === "item_1")!;
-    assert.ok(d.steps.some((s) => /reflex mismatch/.test(s.text ?? "")), "the mismatch is on the record");
+    assert.ok(d.steps.some((s) => /but the request says/.test(s.text ?? "")), "the mismatch is on the record");
     // The request is itself a type reflex: the delegator typed the full sentence after the undo.
     assert.equal(hands.named("type").length, 2);
     assert.equal(hands.named("type")[1]!.params["text"], "hello there everyone how are you today");
@@ -463,13 +463,13 @@ test("a typed mismatch where ⌘Z cannot reach (the focus is not a text field): 
       () =>
         brain.tasks.length === 1 &&
         live.instructions.some((i) => /could not be undone/.test(i)) &&
-        (engine.snapshot().delegations.find((x) => x.liveId === "item_1")?.steps.some((s) => /reflex mismatch/.test(s.text ?? "") && /could not be undone/.test(s.text ?? "")) ?? false),
+        (engine.snapshot().delegations.find((x) => x.liveId === "item_1")?.steps.some((s) => /but the request says/.test(s.text ?? "") && /could not be undone/.test(s.text ?? "")) ?? false),
     );
     assert.deepEqual(hands.named("key").map((k) => k.params["combo"]), [], "no ⌘Z outside a text field");
     assert.ok(live.instructions.some((i) => /could not be undone/.test(i)), "the voice is told the text stands");
     assert.deepEqual(hands.named("type").map((t) => t.params["text"]), ["ls"], "the request's own type reflex did not run on top");
     const d = engine.snapshot().delegations.find((x) => x.liveId === "item_1")!;
-    assert.ok(d.steps.some((s) => /reflex mismatch/.test(s.text ?? "") && /could not be undone/.test(s.text ?? "")));
+    assert.ok(d.steps.some((s) => /but the request says/.test(s.text ?? "") && /could not be undone/.test(s.text ?? "")));
     assert.equal(brain.tasks.length, 1, "the brain takes it, screen first");
   } finally {
     await engine.stop();

@@ -184,7 +184,7 @@ Steps: **welcome** (daemon connected?), **voice** (`OPENAI_API_KEY` →
 probes; the result is `snapshot.setup.openaiKey`), **brain** (kind, model, base URL
 for `openai-compatible`; `ANTHROPIC_API_KEY` / `JARHEAD_BRAIN_API_KEY` →
 `config.set-secrets`, then `config.probe` → `snapshot.setup.brain` /
-`brainDetail`), **permissions** (all sixteen kinds, "Ask for everything", per-row Request / Open Settings),
+`brainDetail`), **permissions** (all sixteen kinds, "Ask for Everything", per-row Request / Open Settings),
 **wake** (phrases, authentication, passphrase), **agents** (the sessions found),
 **done** (`set-settings {onboarded: true}`). Secrets go to `~/.jarhead/env` (mode
 0600) on the daemon side; the snapshot only ever carries presence
@@ -238,9 +238,9 @@ three folders report unknown until the sweep has asked, because their first real
 microphone, speech recognition, screen recording, accessibility, input monitoring,
 automation, full disk access; the rest are capabilities.
 
-**The sweep** ("Ask for everything": the Setup Permissions step's head button, a ghost since
+**The sweep** ("Ask for Everything": the Setup Permissions step's head button, a ghost since
 the footer's Continue is the step's one filled button; the Console's Permissions
-section, the status menu's "Ask for everything…", and the engine command
+section, the status menu's "Ask for Everything…", and the engine command
 `request-permission {which: "all"}`, which the AppDelegate answers in-process like every
 kind but accessibility and screen recording): required kinds first, then the rest;
 granted ones skipped; each prompt awaited before the next ("6 of 16 · asking for

@@ -19,7 +19,7 @@ final class Menus: NSObject {
         let app = NSMenu(title: "Jarhead")
         app.addItem(withTitle: "About Jarhead", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         app.addItem(.separator())
-        let prefs = NSMenuItem(title: "Preferences…", action: #selector(openConsole), keyEquivalent: ",")
+        let prefs = NSMenuItem(title: "Settings…", action: #selector(openConsole), keyEquivalent: ",")
         prefs.target = self
         app.addItem(prefs)
         app.addItem(.separator())
@@ -55,7 +55,7 @@ final class Menus: NSObject {
         console.keyEquivalentModifierMask = Hotkeys.Action.openConsole.keyEquivalent.1
         console.target = self
         view.addItem(console)
-        let summon = NSMenuItem(title: "Summon Orb to Cursor", action: #selector(summonOrb), keyEquivalent: "")
+        let summon = NSMenuItem(title: "Summon Blob to Cursor", action: #selector(summonOrb), keyEquivalent: "")
         summon.target = self
         view.addItem(summon)
         viewItem.submenu = view

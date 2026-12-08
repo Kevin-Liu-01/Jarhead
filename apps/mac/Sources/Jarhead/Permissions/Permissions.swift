@@ -42,21 +42,21 @@ enum PermissionsKit {
     static func meta(_ kind: PermissionKind) -> Meta {
         switch kind {
         case .microphone:
-            return Meta(label: "Microphone", why: "so it can hear you", ask: .prompt, required: true, symbol: "mic.fill", pane: .microphone)
+            return Meta(label: "Microphone", why: "so Jarhead can hear you", ask: .prompt, required: true, symbol: "mic.fill", pane: .microphone)
         case .speechRecognition:
-            return Meta(label: "Speech Recognition", why: "the wake word, on device", ask: .prompt, required: true, symbol: "captions.bubble.fill", pane: .speechRecognition)
+            return Meta(label: "Speech Recognition", why: "so Jarhead hears its name on this Mac", ask: .prompt, required: true, symbol: "captions.bubble.fill", pane: .speechRecognition)
         case .screenRecording:
-            return Meta(label: "Screen Recording", why: "so the hands can see the screen", ask: .prompt, required: true, symbol: "rectangle.inset.filled.badge.record", pane: .screenRecording)
+            return Meta(label: "Screen Recording", why: "so Jarhead can see the screen", ask: .prompt, required: true, symbol: "rectangle.inset.filled.badge.record", pane: .screenRecording)
         case .accessibility:
-            return Meta(label: "Accessibility", why: "so the hands can click, type and read", ask: .prompt, required: true, symbol: "hand.raised.fill", pane: .accessibility)
+            return Meta(label: "Accessibility", why: "so Jarhead can click, type and read apps", ask: .prompt, required: true, symbol: "hand.raised.fill", pane: .accessibility)
         case .inputMonitoring:
-            return Meta(label: "Input Monitoring", why: "typing and clicks land, and it notices yours", ask: .prompt, required: true, symbol: "keyboard.fill", pane: .inputMonitoring)
+            return Meta(label: "Input Monitoring", why: "so Jarhead's typing lands and it notices yours", ask: .prompt, required: true, symbol: "keyboard.fill", pane: .inputMonitoring)
         case .automation:
-            return Meta(label: "Automation", why: "the browser fast path and the AppleScript tool", ask: .perApp, required: true, symbol: "applescript.fill", pane: .automation)
+            return Meta(label: "Automation", why: "so Jarhead can drive the browser and other apps", ask: .perApp, required: true, symbol: "applescript.fill", pane: .automation)
         case .fullDiskAccess:
-            return Meta(label: "Full Disk Access", why: "the file tools reach every folder without a wall", ask: .settings, required: true, symbol: "internaldrive.fill", pane: .fullDiskAccess)
+            return Meta(label: "Full Disk Access", why: "so Jarhead can open any folder without a prompt", ask: .settings, required: true, symbol: "internaldrive.fill", pane: .fullDiskAccess)
         case .notifications:
-            return Meta(label: "Notifications", why: "a word when a task finishes while you are away", ask: .prompt, required: false, symbol: "bell.fill", pane: .notifications)
+            return Meta(label: "Notifications", why: "a banner when a task finishes while you are away", ask: .prompt, required: false, symbol: "bell.fill", pane: .notifications)
         case .camera:
             return Meta(label: "Camera", why: "a look through the camera, only when you ask", ask: .prompt, required: false, symbol: "camera.fill", pane: .camera)
         case .contacts:
@@ -505,7 +505,7 @@ enum PermissionsKit {
             return (.granted, nil)
         }
         if errno == EPERM { return (.denied, nil) }
-        return (.unknown, "could not probe")
+        return (.unknown, "could not check")
     }
 
     // MARK: notifications

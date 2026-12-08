@@ -15,8 +15,8 @@ const THEN = INSTALL.h2[1];
 if (!THEN.endsWith(".")) throw new Error("Install's h2 no longer ends on a full stop");
 
 /**
- * The lead's second sentence alone: the hero's Install already says `source only`, and the third (`writes your key`)
- * would sit beside the terminal's `It never writes your keys`.
+ * The lead's second sentence alone: the hero's Install already says `source only`, and the third (`saves your key`)
+ * would sit beside the terminal's `It never touches your keys`.
  */
 const LEAD = nth(INSTALL.lead, 1); // One line clones the repo and runs four commands.
 /** The note's last two sentences; the URL closes it and renders as the link. */

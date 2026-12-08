@@ -86,8 +86,8 @@ struct ThreadPane: View, Equatable {
 
     /// The thread pane's empty line: opening, stale, or a thread that has said nothing yet.
     static func emptyText(store: ThreadStore?, stale: Bool) -> String {
-        if let store { return store.total == 0 ? "Nothing yet." : "Nothing loaded yet." }
-        return stale ? "Nothing from the engine yet." : "Opening…"
+        if let store { return store.total == 0 ? "What this thread does and says shows up here." : "This thread has not loaded yet." }
+        return stale ? "This thread has not loaded yet." : "Opening…"
     }
 }
 
@@ -249,7 +249,7 @@ private struct ThreadPaneBrief: View {
 // MARK: - Feed
 
 /// The stream's feed over the thread's entries, with "Load earlier" while more remains and the
-/// same empty states a conversation has (Opening… → Nothing from the engine yet → Try again).
+/// same empty states a conversation has (Opening… → This thread has not loaded yet → Try Again).
 private struct ThreadFeed: View {
     let thread: WorkThread
     let store: ThreadStore?
@@ -296,7 +296,7 @@ private struct ThreadFeed: View {
 // MARK: - Composer
 
 /// 48pt, owns its top rule: the field addressed to the thread ("Say something to Slack…"; for
-/// main "Type to Jarhead…", and while asleep "Type to Jarhead… (asleep: press Go)" — the engine
+/// main "Type to Jarhead…", and while asleep "Press Go, then type to Jarhead…" — the engine
 /// refuses a typed line while asleep unless Settings.typedWakes, and the words stay in the
 /// field), Send while there is text. A question the thread waits on sits above the field with
 /// Allow / Deny (`thread.answer`): clicks only, never Return. A finished thread's field gives way
@@ -331,8 +331,8 @@ private struct ThreadComposer: View {
 
     private var placeholder: String {
         if isMain {
-            if phase == .paused { return "Paused: press Go or type to resume" }
-            if asleep { return typedWakes ? "Type to wake Jarhead…" : "Type to Jarhead… (asleep: press Go)" }
+            if phase == .paused { return "Type or press Go to resume" }
+            if asleep { return typedWakes ? "Type to wake Jarhead…" : "Press Go, then type to Jarhead…" }
             return ConsoleTheme.sessionPhases.contains(phase) ? "Say something…" : "Type to Jarhead…"
         }
         return "Say something to \(thread.name)…"

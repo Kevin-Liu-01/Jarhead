@@ -88,7 +88,7 @@ test("rebuild: the newest journal row per id wins; a restart at nextAt + 5 min f
     assert.match(by("auto_missed")?.lastDetail ?? "", /Jarhead was off/);
     const problems = snap.problems.filter((p) => p.kind === "automation.missed");
     assert.equal(problems.length, 1);
-    assert.deepEqual(problems[0]!.remedy, { label: "Run now", command: { type: "automation.run", id: "auto_missed" } });
+    assert.deepEqual(problems[0]!.remedy, { label: "Run Now", command: { type: "automation.run", id: "auto_missed" } });
 
     // daemon-down-missed-run-now: Run now is Kevin's press — refused while nobody is at the Mac (never a question); with his
     // hands on it the missed alarm rings now, on time, and the problem clears. Nothing here opens a session.

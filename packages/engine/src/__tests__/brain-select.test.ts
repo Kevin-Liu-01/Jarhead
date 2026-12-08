@@ -120,7 +120,7 @@ test("auto says which configured backend broke when it lands on openai-responses
     assert.match(engine.brainInfo.detail, /responses delegation via gpt-5\.6-terra \(auto: Codex could not start; no other brain is signed in or configured\)/);
     const problems = brainProblems(engine.snapshot()).filter((p) => /codex/i.test(p.text)).map((p) => p.text);
     assert.equal(problems.length, 1, problems.join("\n"));
-    assert.match(problems[0]!, /^Codex brain unavailable \(.*did not answer --version.*\); trying the next backend$/);
+    assert.match(problems[0]!, /^Codex brain unavailable: .*did not answer --version.* Jarhead tries another\.$/);
   } finally {
     await engine.stop();
     w.restore();
@@ -137,7 +137,7 @@ test("an explicit codex that cannot start records a problem and walks on down th
     assert.equal(engine.snapshot().setup.brainResolved, "openai-responses");
     const problems = brainProblems(engine.snapshot()).filter((p) => /codex/i.test(p.text)).map((p) => p.text);
     assert.equal(problems.length, 1, problems.join("\n"));
-    assert.match(problems[0]!, /^Codex brain unavailable \(Codex 0\.153\.4-fake via JARHEAD_CODEX_BIN is not signed in; .*\); trying the next backend$/);
+    assert.match(problems[0]!, /^Codex brain unavailable: Codex 0\.153\.4-fake via JARHEAD_CODEX_BIN is not signed in; .* Jarhead tries another\.$/);
   } finally {
     await engine.stop();
     w.restore();
@@ -229,7 +229,7 @@ test("explicit local with nothing reachable: an amber brain.local row with Retry
     assert.deepEqual(local[0]!.remedy, LOCAL_REMEDY);
     const loud = ofKind(engine, "brain.unavailable");
     assert.equal(loud.length, 1);
-    assert.match(loud[0]!.text, /^Local brain unavailable \(.+\); using the OpenAI backend instead, so until it is back the brain's work goes to OpenAI too\. Memory stays local\.$/);
+    assert.match(loud[0]!.text, /^Local brain unavailable: .+ Until it is back, the brain's work goes to OpenAI, and memory stays on this Mac\.$/);
     assert.deepEqual(loud[0]!.remedy, BRAIN_REMEDY, "a brain row's Retry restarts the brain, never config.probe");
     // The setting is `local`: the brain row turns cloud and says so; memory's row stays on the Mac.
     assert.equal(snap.setup.dataPaths.find((p) => p.what === "brain")!.where, "cloud");

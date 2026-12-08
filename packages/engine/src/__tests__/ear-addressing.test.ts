@@ -307,7 +307,7 @@ test("addressing: a bare 'start dictating' a minute after the last exchange, whi
     await settle(100);
     const d = engine.snapshot().delegations.find((x) => x.liveId === "item_d");
     assert.equal(engine.isDictating, false, `dictating? delegation ${d?.status} "${d?.summary}"; brain tasks ${brain.tasks.length}`);
-    assert.deepEqual([d?.status, d?.summary], ["cancelled", "not addressed: room talk, heard and not run"]);
+    assert.deepEqual([d?.status, d?.summary], ["cancelled", "not addressed to Jarhead, so it did not run"]);
     assert.equal(brain.tasks.length, 0, "no generation for a dictation toggle");
   } finally {
     await engine.stop();

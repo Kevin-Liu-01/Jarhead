@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { ALT, FOOTER, HERO } from "@/content/deck";
-import { first, parts } from "@/lib/cut";
+import { ALT, FOOTER, HERO, META } from "@/content/deck";
+import { first } from "@/lib/cut";
 
 /**
  * The page's metadata, in one place; `app/layout.tsx` re-exports both. The words are read
- * from content/deck.ts (FOOTER, HERO, ALT), never typed here; the OG picture is the static
+ * from content/deck.ts (FOOTER, HERO, META, ALT), never typed here; the OG picture is the static
  * `public/og.png` (1200 × 630, captured from the dev-only `/card` by `scripts/make-cards.sh`,
  * docs/DESIGN.md "The share pictures"), linked with a version query (OG_VERSION below); the
  * favicons are `scripts/make-icons.mts`'s output, the manifest is `app/manifest.ts`.
@@ -16,8 +16,8 @@ import { first, parts } from "@/lib/cut";
 export const SITE_URL = "https://jarhead.kevinliu.studio";
 export const SITE_NAME = FOOTER.brand;
 
-/** The footer line, the lead's first sentence, then three parts of the figures line. 125 characters today. */
-export const DESCRIPTION = `${FOOTER.line1} ${first(HERO.lead, 1)} ${parts(HERO.figures).slice(1, 4).join(" · ")}`;
+/** The footer line, the hero's lead, then the platform and licence sentence. 159 characters today. */
+export const DESCRIPTION = `${FOOTER.line1} ${first(HERO.lead, 1)} ${META.terms}`;
 
 /**
  * X, LinkedIn, Slack, Facebook and iMessage cache a card's picture by its URL, and `/og.png` already served the launch

@@ -2492,7 +2492,7 @@ final class NotchView: NSView, NSViewToolTipOwner, NotchInkObserver, NSTextField
         let c = content
         if c.marking {
             let figure = "Circle something · Esc"
-            list.append(Chip(kind: .marking, glyph: "pencil.and.outline", tint: Self.markTone, figure: figure, tooltip: "Circling: draw around something, Esc to cancel", alpha: 0.72, width: measure("scope", figure)))
+            list.append(Chip(kind: .marking, glyph: "pencil.and.outline", tint: Self.markTone, figure: figure, tooltip: "Draw around something, or press Esc to cancel", alpha: 0.72, width: measure("scope", figure)))
         } else {
             if let r = c.ring {
                 list.append(Chip(kind: .ring, glyph: "bell.fill", tint: Self.markTone, figure: r.chip, tooltip: Self.ringTooltip(r), alpha: 0.72, width: measure("bell.fill", r.chip)))
@@ -3833,7 +3833,7 @@ final class NotchView: NSView, NSViewToolTipOwner, NotchInkObserver, NSTextField
 
     /// The foot's words: in session "4:12 · 2.3 min · $0.12 · today 12.3 min"; paused
     /// "2.3 min · sleeps in 4 min" a step dimmer; asleep "today 12.3 min · $0.62" or
-    /// "No session. Nothing billed." The whole line is the foot's tooltip and the
+    /// "nothing billed". The whole line is the foot's tooltip and the
     /// harness's `previewFootText`; `meterFigures` splits it for the instrument.
     private func footText(now: Double) -> (text: String, dim: Bool) {
         if !awake, content.problem == nil { return ("\(Self.asleepNoun) · " + asleepClause(now: now), false) }
@@ -3873,7 +3873,7 @@ final class NotchView: NSView, NSViewToolTipOwner, NotchInkObserver, NSTextField
             return (nil, parts.joined(separator: " · "), true)
         }
         if let t = m.todaySeconds, t > 0 { return (nil, "today " + TransportFormat.billed(t), false) }
-        return (nil, "No session. Nothing billed.", false)
+        return (nil, "nothing billed", false)
     }
 
     // MARK: thumbnails
@@ -4114,11 +4114,11 @@ final class NotchView: NSView, NSViewToolTipOwner, NotchInkObserver, NSTextField
         case .face: return ""
         case .circle:
             if c.marking { return "Cancel circling (Esc)" }
-            if !c.screenRecordingGranted { return "Circle something (needs Screen Recording, Request below)" }
+            if !c.screenRecordingGranted { return "Circling needs Screen Recording, so press Request below" }
             let n = c.pendingMarks
             return n > 0 ? "Circle something · \(n) waiting · ⌃⌥C" : "Circle something · ⌃⌥C"
         case .window:
-            return c.screenRecordingGranted ? "Capture the front window for Jarhead" : "Capture the front window for Jarhead (needs Screen Recording)"
+            return c.screenRecordingGranted ? "Capture the front window for Jarhead" : "Capturing a window needs Screen Recording"
         case .ask:
             if !awake { return c.typedWakes ? "What's this? (wakes · billed)" : "What's this? (press Go first)" }
             return c.pendingMarks > 0 ? "What's this? (asks about what you circled)" : "What's this? (circle first, then ask)"
@@ -4147,16 +4147,16 @@ final class NotchView: NSView, NSViewToolTipOwner, NotchInkObserver, NSTextField
             let name = c.threads.first(where: { $0.id == id })?.name ?? "thread"
             return "Stop \(name)"
         case .console: return "Console (⌃⌥J)"
-        case .sleep: return awake ? "Sleep: back to the notch" : "Asleep"
+        case .sleep: return awake ? "Put Jarhead to sleep" : "Asleep"
         case .remedy:
             guard let p = c.problem else { return "" }
             return p.text + (p.remedyLabel.map { " · " + $0 } ?? "")
         case .field:
             return fieldPlaceholder()
         case .snooze(let m):
-            return "Snooze: rings again in \(m) min"
+            return "Ring again in \(m) min"
         case .done:
-            return "Done: stops the \(c.ring?.kind ?? "ring")"
+            return "Stop the \(c.ring?.kind ?? "ring")"
         case .ringOpen(let target):
             guard let r = c.ring else { return "" }
             return target == "console" ? "\(r.head) · Console" : "Open \(target)"

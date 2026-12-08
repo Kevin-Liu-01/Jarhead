@@ -55,7 +55,7 @@ const RUNNING_HELPER = RUNNING_APP + HELPER_BLOCK;
 /** The Bundle table after the -u loop did its work: the stale records gone, everything else kept. */
 const CLEAN_DUMP = DUMP.split(SEP).filter((b) => !STALE.some((p) => b.includes(p))).join(SEP);
 const HELPER = { pid: 66017, bundleId: "com.kevinliu.jarhead", executable: "/Applications/Jarhead.app/Contents/MacOS/jarhead-hands", type: "Foreground" };
-const CLAUSE = "jarhead-hands pid 66017 is a Foreground app (the second tile), but the pin is fine; rebuild the helper (pnpm build:mac) and relaunch, then dock --fix clears the leftover";
+const CLAUSE = "jarhead-hands pid 66017 runs as a Foreground app, so the Dock shows a second tile. The pin is fine. Run pnpm build:mac and relaunch Jarhead, then dock --fix clears the leftover";
 
 interface Call {
   readonly cmd: string;
@@ -296,7 +296,7 @@ test("lsappinfo list parsing: a block per process with pid, bundleID (NULL → u
   assert.deepEqual(parseLsAppInfoList('1) "gone" ASN:0x0-0x1:\n    bundleID=[ NULL ] \n    pid =  !cgsConnection type=[ NULL ]\n'), [], "an ASN without a pid is skipped");
   assert.equal(describeHelperTiles([HELPER]), CLAUSE);
   assert.equal(describeHelperTiles([HELPER], "Fix the Dock"), CLAUSE.replace("then dock --fix clears", "then Fix the Dock clears"));
-  assert.equal(describeHelperTiles([HELPER, { ...HELPER, pid: 66020 }]), "jarhead-hands pids 66017, 66020 are Foreground apps (the extra tiles), but the pin is fine; rebuild the helper (pnpm build:mac) and relaunch, then dock --fix clears the leftover");
+  assert.equal(describeHelperTiles([HELPER, { ...HELPER, pid: 66020 }]), "jarhead-hands pids 66017, 66020 run as Foreground apps, so the Dock shows extra tiles. The pin is fine. Run pnpm build:mac and relaunch Jarhead, then dock --fix clears the leftover");
   assert.equal(describeHelperTiles([]), "");
 });
 

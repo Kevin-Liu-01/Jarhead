@@ -349,7 +349,7 @@ final class PermissionsCenter {
         let order = PermissionsKit.sweepOrder
         let total = order.count
         var settingsQueue: [PermissionKind] = []
-        var progress = PermissionSweepProgress(stage: .asking, total: total, index: 0, current: nil, line: "reading…", dryRun: dryRun)
+        var progress = PermissionSweepProgress(stage: .asking, total: total, index: 0, current: nil, line: "checking…", dryRun: dryRun)
         publish(progress)
 
         for (i, kind) in order.enumerated() {
@@ -382,7 +382,7 @@ final class PermissionsCenter {
             }
             if info.grant == .denied, kind != .automation {
                 // Denied means the prompt was shown once already; only the pane helps now.
-                progress.line = "\(i + 1) of \(total) · \(label) was denied · System Settings"
+                progress.line = "\(i + 1) of \(total) · \(label) was denied, so it needs System Settings"
                 publish(progress)
                 log("sweep: " + progress.line)
                 settingsQueue.append(kind)
@@ -410,7 +410,7 @@ final class PermissionsCenter {
         progress.remaining = []
         progress.group = []
         progress.summary = summary
-        progress.line = sweepCancelled ? "stopped · " + summary : summary
+        progress.line = sweepCancelled ? "Stopped with " + summary : summary
         publish(progress)
         log("sweep: done · " + summary)
         state.toast(progress.line, tone: state.permissionsMissingRequired.isEmpty ? .info : .warn)
@@ -436,7 +436,7 @@ final class PermissionsCenter {
         progress.current = kind
         progress.group = [kind]
         progress.remaining = [kind]
-        progress.line = "\(progress.index) of \(total) · \(m.label) · allow it, or switch Jarhead on in \(m.pane.path)"
+        progress.line = "\(progress.index) of \(total) · allow \(m.label), or switch Jarhead on in \(m.pane.path)"
         publish(progress)
         log("sweep: " + progress.line)
         let after = await ask(kind)
@@ -469,8 +469,8 @@ final class PermissionsCenter {
             progress.remaining = group + remaining.filter { !group.contains($0) }
             progress.index = (PermissionsKit.sweepOrder.firstIndex(of: kind) ?? 0) + 1
             progress.line = group.count == 1
-                ? "\(progress.index) of \(total) · \(labels[0]) · switch Jarhead on in \(pane.path)"
-                : "\(progress.index) of \(total) · \(labels.joined(separator: ", ")) · switch Jarhead on for each in \(pane.path)"
+                ? "\(progress.index) of \(total) · switch Jarhead on for \(labels[0]) in \(pane.path)"
+                : "\(progress.index) of \(total) · switch Jarhead on for \(labels.joined(separator: ", ")) in \(pane.path)"
             publish(progress)
             log("sweep: " + progress.line)
             openSettings(for: kind, reveal: kind == .fullDiskAccess)

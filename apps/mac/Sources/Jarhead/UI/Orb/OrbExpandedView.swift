@@ -177,7 +177,7 @@ enum OrbStyle {
         case .off(let reason): return GateWords.off(reason, island: island)
         case .listening:
             let phrase = phrases.first { !$0.trimmingCharacters(in: .whitespaces).isEmpty } ?? "the wake word"
-            if paused { return "paused · say “\(phrase)” or press Go" }
+            if paused { return "Say “\(phrase)” or press Go to resume" }
             return "Listening for “\(phrase)”" + (auth == .none ? GateWords.noAuth(island: island) : "")
         case .heard: return "Heard you"
         case .authenticating(let method): return "Waiting for \(method)"
@@ -434,13 +434,13 @@ struct OrbCapsuleView: View {
                             .lineLimit(1)
                     }
                 }
-                .help("Billed by the paused session, whose meter stopped when it closed" + (today.map { " · " + $0 } ?? ""))
+                .help("What the session billed before it paused" + (today.map { " · " + $0 } ?? ""))
             } else if model.connected, let today {
                 Text(today)
                     .font(.system(size: 11, design: .monospaced).monospacedDigit())
                     .foregroundStyle(theme.titanium)
                     .lineLimit(1)
-                    .help("Billed today, every session")
+                    .help("Everything billed today")
             } else {
                 Text(model.connected ? "no session" : model.daemonDetail)
                     .font(.system(size: 11, design: .monospaced))
@@ -576,7 +576,7 @@ struct OrbCapsuleView: View {
                           style: AppState.transportFilled(for: phase) ? .accent : .ghost,
                           dim: phase == .connecting, theme: theme, action: pressTransport)
             OrbIconButton(icon: muted ? "mic.slash.fill" : "mic.fill", help: muted ? "Unmute" : "Mute", selected: muted, enabled: inSession, theme: theme, action: actions.toggleMute)
-            OrbIconButton(icon: "stop.fill", help: "Stop: close the session, sleep (⌥⎋)", style: running ? .danger : .ghost, theme: theme, action: actions.stop)
+            OrbIconButton(icon: "stop.fill", help: "Stop everything and sleep (⌥⎋)", style: running ? .danger : .ghost, theme: theme, action: actions.stop)
             Spacer(minLength: 0)
             OrbIconButton(icon: "rectangle.3.group.fill", help: "Console", theme: theme, action: actions.openConsole)
         }

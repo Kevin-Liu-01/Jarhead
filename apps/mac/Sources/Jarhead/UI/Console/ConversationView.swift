@@ -467,7 +467,7 @@ private struct ConversationFeed: View {
                         loadingEarlier = true
                         actions.send(.agentHistory(agentId: agent.id, before: first.id))
                     } label: {
-                        Label("Load earlier", systemImage: ConsoleGlyph.earlierLine)
+                        Label("Load Earlier", systemImage: ConsoleGlyph.earlierLine)
                     }
                     .buttonStyle(ConsoleButtonStyle(kind: .ghost, height: 24, small: true))
                     .consoleHelp(remaining > 0 ? "\(remaining) earlier message\(remaining == 1 ? "" : "s")" : "Earlier messages")
@@ -499,18 +499,18 @@ private struct ConversationFeed: View {
         Group {
             if let t = transcript {
                 // A page with nothing on it while the file has messages: ask for the tail again.
-                ConsoleEmpty(t.total == 0 ? "Nothing said yet." : "Nothing loaded yet.") {
+                ConsoleEmpty(t.total == 0 ? "This session's messages show up here." : "The messages have not loaded yet.") {
                     if t.total > 0 {
                         Button(action: reopen) { Label("Reload", systemImage: ConsoleGlyph.reloadLine) }
                             .buttonStyle(ConsoleButtonStyle(kind: .ghost, height: 24, small: true))
                     }
                 }
             } else if stale {
-                ConsoleEmpty("Nothing from the engine yet.") {
+                ConsoleEmpty("The messages have not loaded yet.") {
                     Button {
                         retries += 1
                         reopen()
-                    } label: { Label("Try again", systemImage: ConsoleGlyph.reloadLine) }
+                    } label: { Label("Try Again", systemImage: ConsoleGlyph.reloadLine) }
                     .buttonStyle(ConsoleButtonStyle(kind: .ghost, height: 24, small: true))
                 }
             } else {
@@ -591,7 +591,7 @@ private struct AssistantTurn: View {
 
 /// Kevin's turn: the text on a raised surface, set against the right edge. A pending echo (a
 /// line just sent, before the tool's file confirms it) sits at 0.6 opacity under `clock.fill`;
-/// past `AppState.pendingEchoStaleMs` it says so — "Queued · not picked up yet" — since a
+/// past `AppState.pendingEchoStaleMs` it says so — "Still waiting in the queue" — since a
 /// `codex queue` that exited 0 says nothing about anyone draining it.
 private struct UserTurn: View {
     let message: AgentMessage
@@ -613,7 +613,7 @@ private struct UserTurn: View {
                 if pending {
                     TimelineView(.periodic(from: .now, by: 5)) { ctx in
                         let stale = ctx.date.timeIntervalSince1970 * 1000 - message.at >= AppState.pendingEchoStaleMs
-                        Text(stale ? "Queued · not picked up yet" : "Sending…")
+                        Text(stale ? "Still waiting in the queue" : "Sending…")
                             .font(ConsoleTheme.mono(11)).foregroundStyle(ConsoleTheme.titanium)
                             .contentTransition(.opacity)
                             .animation(Motion.fade, value: stale)
@@ -625,7 +625,7 @@ private struct UserTurn: View {
             ConsoleIcon(name: pending ? "clock.fill" : "person.fill", tint: ConsoleTheme.titanium)
                 .padding(.leading, iconGap)
                 .padding(.top, 4)
-                .consoleHelp(pending ? "Sent; waiting for the session to take it" : "You")
+                .consoleHelp(pending ? "Sent and waiting for the session to take it" : "You")
                 .accessibilityLabel(pending ? "You, sending" : "You")
             RightStamp(at: message.at).padding(.top, 7)
         }
@@ -719,7 +719,7 @@ private struct ToolCallCard: View {
                         } else if call.status == .interrupted {
                             // No result ever came: the session's process ended (or its file went)
                             // with this call open. Said plainly, in the settled grey.
-                            Text("interrupted: the session ended before this call answered")
+                            Text("The session ended before this tool call finished.")
                                 .font(ConsoleTheme.sans(11)).foregroundStyle(ConsoleTheme.titanium)
                         } else if call.status == .running {
                             Text(typing ? "running…" : "running, no result yet").font(ConsoleTheme.sans(11)).italic().foregroundStyle(ConsoleTheme.fg3)

@@ -25,7 +25,7 @@ const TOUCH_ID = part(WAKE.lead, "Touch ID");
 const WAYS: ReadonlyArray<{ readonly icon: IconName; readonly text: string }> = [
   { icon: "fingerprint", text: TOUCH_ID },
   { icon: "watch", text: part(WAKE.lead, "Apple Watch") },
-  { icon: "password", text: part(WAKE.lead, "the Mac password") },
+  { icon: "password", text: part(WAKE.lead, "your Mac password") },
   { icon: "keyboard", text: part(WAKE.lead, "a passphrase") },
 ];
 const HOLD_MS = 700;

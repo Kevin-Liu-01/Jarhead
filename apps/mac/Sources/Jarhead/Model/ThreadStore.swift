@@ -275,7 +275,7 @@ extension AppState {
     /// How many threads' conversations are kept once their pane closed (the newest opened).
     public static let threadStoreLRU = 8
     /// What a live thread the engine dropped without a word reads as.
-    public static let threadGoneDetail = "gone from the engine"
+    public static let threadGoneDetail = "stopped unexpectedly"
 
     /// One `thread.event` (the wire's ≤ 200 B delta): `started` brings the whole record, the
     /// rest patch the one we hold. An event for a thread we do not know is dropped — the next

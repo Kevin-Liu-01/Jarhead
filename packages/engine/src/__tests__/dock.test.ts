@@ -28,7 +28,7 @@ const CLEANED = serializePlistXml(parsePlistXml(CLEAN));
 // second Foreground "Jarhead" from the same bundle — the second tile no plist repair removes.
 const RUNNING_HELPER = fixture("lsappinfo-helper.txt");
 const HELPER = { pid: 66017, bundleId: "com.kevinliu.jarhead", executable: "/Applications/Jarhead.app/Contents/MacOS/jarhead-hands", type: "Foreground" };
-const HELPER_CLAUSE = "jarhead-hands pid 66017 is a Foreground app (the second tile), but the pin is fine; rebuild the helper (pnpm build:mac) and relaunch, then Fix the Dock clears the leftover";
+const HELPER_CLAUSE = "jarhead-hands pid 66017 runs as a Foreground app, so the Dock shows a second tile. The pin is fine. Run pnpm build:mac and relaunch Jarhead, then Fix the Dock clears the leftover";
 
 interface Call {
   readonly cmd: string;
@@ -267,10 +267,10 @@ test("an import whose `killall Dock` failed is not a fix: the row stays (Dock no
   }
 });
 
-test("a Foreground jarhead-hands alive: the row names it from the startup read on; Fix the Dock still drops the leftover but keeps the row with the cause and toasts 'Dock written · …rebuild…', never 'Dock fixed'; a clean plist with the helper alive writes nothing; once the helper is gone the leftover's fix clears the row", async () => {
+test("a Foreground jarhead-hands alive: the row names it from the startup read on; Fix the Dock still drops the leftover but keeps the row with the cause and toasts 'Dock written · …pnpm build:mac…', never 'Dock fixed'; a clean plist with the helper alive writes nothing; once the helper is gone the leftover's fix clears the row", async () => {
   const toasts = (w: World): string[] => w.events.filter((e): e is Extract<typeof e, { type: "toast" }> => e.type === "toast").map((e) => `${e.tone}: ${e.text}`);
   const WITH_HELPER = `Two Jarhead tiles in the Dock: ${HELPER_CLAUSE}`;
-  const WRITTEN = "warn: Dock written · the helper's tile returns while it lives; rebuild (pnpm build:mac) and relaunch";
+  const WRITTEN = "warn: Dock written · the extra tile stays until you run pnpm build:mac and relaunch Jarhead";
   // Startup TWO (the helper's tile already parked once). Press 1: before TWO, mod-count TWO, import, killall, after CLEANED — and the
   // helper still checked in. Recheck: CLEANED. Press 2 (plist clean, helper alive): before CLEANED, nothing to write. Then the helper
   // exits and the Dock parks its leftover again: TWO; press 3 repairs it for good: TWO, TWO, import, killall, CLEANED; recheck CLEANED.
@@ -310,7 +310,7 @@ test("a Foreground jarhead-hands alive: the row names it from the startup read o
     await engine.command({ type: "problem.retry", kind: "dock" });
     assert.deepEqual(argv(calls.slice(n)), [EXPORT, RUNNING], "no import, no killall");
     assert.equal(ofKind(w, "dock")[0]?.text, WITH_HELPER);
-    assert.deepEqual(toasts(w).filter((t) => /Dock/.test(t)), ["warn: Dock unchanged · the helper's tile returns while it lives; rebuild (pnpm build:mac) and relaunch"]);
+    assert.deepEqual(toasts(w).filter((t) => /Dock/.test(t)), ["warn: Dock unchanged · the extra tile stays until you run pnpm build:mac and relaunch Jarhead"]);
     // The helper exits (rebuilt and relaunched, or the daemon reaped it); the Dock parks its leftover once more.
     script.running = undefined;
     w.events.length = 0;
@@ -370,7 +370,7 @@ test("dockProblemText with helperTiles: a clean plist and one Foreground jarhead
   assert.equal(two.recent, 1);
   assert.equal(Engine.dockProblemText({ ...two, helperTiles: [HELPER] }), `Two Jarhead tiles in the Dock: ${HELPER_CLAUSE}`);
   // Two helpers over the one leftover: three tiles, both pids.
-  assert.equal(Engine.dockProblemText({ ...two, helperTiles: [HELPER, { ...HELPER, pid: 66020 }] }), "3 Jarhead tiles in the Dock: jarhead-hands pids 66017, 66020 are Foreground apps (the extra tiles), but the pin is fine; rebuild the helper (pnpm build:mac) and relaunch, then Fix the Dock clears the leftover");
+  assert.equal(Engine.dockProblemText({ ...two, helperTiles: [HELPER, { ...HELPER, pid: 66020 }] }), "3 Jarhead tiles in the Dock: jarhead-hands pids 66017, 66020 run as Foreground apps, so the Dock shows extra tiles. The pin is fine. Run pnpm build:mac and relaunch Jarhead, then Fix the Dock clears the leftover");
   // No helper (an empty list, or nobody read `lsappinfo`): today's lines, no clause.
   assert.equal(Engine.dockProblemText({ ...two, helperTiles: [] }), "Two Jarhead tiles in the Dock");
   assert.equal(Engine.dockProblemText({ ...clean, helperTiles: [] }), undefined);

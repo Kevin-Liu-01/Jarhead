@@ -109,14 +109,14 @@ struct StreamPane: View, Equatable {
     private var emptyState: StreamEmptyState {
         if ledgerDay != nil {
             if ledgerLoading { return StreamEmptyState(text: "Reading…", loading: true) }
-            return StreamEmptyState(text: "Nothing recorded.")
+            return StreamEmptyState(text: "Nothing was recorded on this day.")
         }
         // The way back to a session comes first: a cleared feed must never hide Go.
-        if phase == .paused { return StreamEmptyState(text: "Paused. Press Go or type to resume.", go: true) }
-        if !hasSession { return StreamEmptyState(text: "Asleep. Press Go.", go: true) }
+        if phase == .paused { return StreamEmptyState(text: "Jarhead is paused until you press Go or type.", go: true) }
+        if !hasSession { return StreamEmptyState(text: "Jarhead sleeps until you press Go.", go: true) }
         // Cleared: the items are hidden, not gone — the ledger has them, Undo brings them back.
-        if clearedAt != nil { return StreamEmptyState(text: "Cleared. Jarhead still remembers; the ledger has it.", undo: true) }
-        return StreamEmptyState(text: "Nothing heard yet.")
+        if clearedAt != nil { return StreamEmptyState(text: "You cleared the stream, and Jarhead still remembers all of it.", undo: true) }
+        return StreamEmptyState(text: "What you and Jarhead say shows up here.")
     }
 
     /// The empty state's Undo: the cleared items come back (now.restore), itself undoable.
@@ -583,7 +583,7 @@ struct StreamFeed: View {
                         loadingEarlier = true
                         earlier.load()
                     } label: {
-                        Label("Load earlier", systemImage: ConsoleGlyph.earlierLine)
+                        Label("Load Earlier", systemImage: ConsoleGlyph.earlierLine)
                     }
                     .buttonStyle(ConsoleButtonStyle(kind: .ghost, height: 24, small: true))
                     .consoleHelp(earlier.remaining > 0 ? "\(earlier.remaining) earlier entr\(earlier.remaining == 1 ? "y" : "ies")" : "Earlier entries")
@@ -635,7 +635,7 @@ struct StreamFeed: View {
                     .buttonStyle(ConsoleButtonStyle(kind: .ghost, height: 28))
                     .consoleHelp(HelpCopy.undoCleared)
             } else if let retry {
-                Button(action: retry) { Label("Try again", systemImage: ConsoleGlyph.reloadLine) }
+                Button(action: retry) { Label("Try Again", systemImage: ConsoleGlyph.reloadLine) }
                     .buttonStyle(ConsoleButtonStyle(kind: .ghost, height: 24, small: true))
                     .consoleHelp(HelpCopy.retryPage)
             }
@@ -859,7 +859,7 @@ struct DelegationCard: View {
         .padding(.vertical, 8)
         .onAppear { DispatchQueue.main.async { settled = true } }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Delegation, \(meta.label)")
+        .accessibilityLabel("Task, \(meta.label)")
     }
 }
 
@@ -917,7 +917,7 @@ private struct ThreadChip: View {
         // The same card the rails draw for this thread (ConsoleTipCard.thread); its spoken form is the hint.
         .consoleHelp(id: StreamTipWords.chip + thread.id, card: .thread(thread), edge: .below)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(thread.name), \(meta.label), \(ConsoleTheme.lane(thread.lane)) lane")
+        .accessibilityLabel("\(thread.name), \(meta.label), \(ConsoleTheme.lane(thread.lane))")
     }
 }
 
@@ -940,7 +940,7 @@ private struct TimelineMark: Identifiable {
     let color: Color
 }
 
-/// One mono line: delegated 0 · thinking +350 ms · spoke +1.1 s · done +3.1 s.
+/// One mono line: asked 0 · thinking +350 ms · spoke +1.1 s · done +3.1 s.
 struct DelegationTimeline: View {
     let timings: DelegationTimings
     let status: DelegationStatus
@@ -958,7 +958,7 @@ struct DelegationTimeline: View {
 
     private func marks(now: Double) -> [TimelineMark] {
         let t0 = timings.delegatedAt
-        var m: [TimelineMark] = [TimelineMark(id: "delegated", label: "delegated", delta: "0", color: ConsoleTheme.fg3)]
+        var m: [TimelineMark] = [TimelineMark(id: "delegated", label: "asked", delta: "0", color: ConsoleTheme.fg3)]
         if let t = timings.firstThinkingAt {
             m.append(TimelineMark(id: "thinking", label: "thinking", delta: ConsoleFormat.delta(t - t0), color: ConsoleTheme.thinking))
         }
@@ -1272,7 +1272,7 @@ struct LightboxView: View {
                     Image(image, scale: 1, label: Text(item.caption)).resizable().aspectRatio(contentMode: .fit)
                         .overlay(Rectangle().stroke(ConsoleTheme.hairFrame, lineWidth: 1))
                 } else if failed {
-                    ConsoleEmpty("Screenshot not found.")
+                    ConsoleEmpty("Jarhead could not open this screenshot.")
                 } else {
                     ConsoleGlyphs(cols: 16, rows: 2)
                 }
@@ -1429,7 +1429,7 @@ struct ComposerBar: View {
         switch AppState.transportPress(for: phase) {
         case .go: return "Go"
         case .pause: return "Pause"
-        case .stop: return "Connecting: press to stop"
+        case .stop: return "Press to stop connecting"
         }
     }
 

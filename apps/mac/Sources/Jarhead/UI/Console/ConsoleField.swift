@@ -18,7 +18,7 @@ enum ConsoleFieldWords {
     static let set = "Set"
     static let saving = "Saving…"
     static let onFile = "on file"
-    static let secretHint = "Written once, never shown again"
+    static let secretHint = "Replace it, since the saved value is never shown"
     static let magnifier = ConsoleGlyph.magnifier
     static let cross = ConsoleGlyph.cross
 }

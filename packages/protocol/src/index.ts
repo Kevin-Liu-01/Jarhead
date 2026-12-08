@@ -1355,7 +1355,7 @@ export type ProblemKind =
   | "app.version";
 
 export interface ProblemRemedy {
-  /** Button text: "Open pane", "Request", "Retry", "Reveal", "Restart daemon", "Fix the Dock"; the automation problems say "Run now" (missed), "Open Console" (blocked), "Ask" (watch). */
+  /** Button text: "Open Pane", "Request", "Retry", "Reveal", "Restart daemon", "Fix the Dock"; the automation problems say "Run Now" (missed), "Open Console" (blocked), "Ask" (watch). */
   readonly label: string;
   /** What the button does: an EngineCommand the surface sends, or a URL/path the surface opens. */
   readonly command?: EngineCommand;

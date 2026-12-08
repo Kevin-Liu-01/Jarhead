@@ -159,8 +159,8 @@ test("SL-15: a nightly recipe's red exit is on the island the next morning: auto
     assert.equal(row?.state, "armed", "the repeater re-armed for tonight");
     const problems = failedProblems(engine);
     assert.equal(problems.length, 1, `morning: problems=${JSON.stringify(snap.problems)}`);
-    assert.equal(problems[0]!.text, "backup failed 23:00 · recipe backup exit 1 · disk full");
-    assert.deepEqual(problems[0]!.remedy, { label: "Run now", command: { type: "automation.run", id } });
+    assert.equal(problems[0]!.text, "backup failed at 23:00: recipe backup exit 1 · disk full");
+    assert.deepEqual(problems[0]!.remedy, { label: "Run Now", command: { type: "automation.run", id } });
     assert.ok(!/—/.test(problems[0]!.text), "no em dash");
   } finally {
     await engine.stop();
@@ -181,7 +181,7 @@ test("SL-15: a second red exit replaces the row's problem (one per row); the nex
       await settle(60);
     }
     assert.equal(calls.length, 2);
-    assert.deepEqual(failedProblems(engine).map((p) => p.text), ["backup failed 23:00 · recipe backup exit 1 · disk full"], "the second night's failure stands alone");
+    assert.deepEqual(failedProblems(engine).map((p) => p.text), ["backup failed at 23:00: recipe backup exit 1 · disk full"], "the second night's failure stands alone");
     code.v = 0;
     clock.t = local(2026, 9, 7, 23, 0);
     tick(engine);
@@ -214,7 +214,7 @@ test("SL-15: Clear all in the morning, and the same red exit the next night is o
     tick(engine);
     await settle(60);
     assert.equal(calls.length, 2, "night two ran");
-    assert.deepEqual(failedProblems(engine).map((p) => p.text), ["backup failed 23:00 · recipe backup exit 1 · disk full"], `night two: problems=${JSON.stringify(engine.snapshot().problems)}`);
+    assert.deepEqual(failedProblems(engine).map((p) => p.text), ["backup failed at 23:00: recipe backup exit 1 · disk full"], `night two: problems=${JSON.stringify(engine.snapshot().problems)}`);
   } finally {
     await engine.stop();
   }
@@ -265,9 +265,9 @@ test("SL-15: a red Run now keeps the row red: the toast warns and the problem st
     await until(() => calls.length === 2);
     assert.deepEqual(toasts(w).at(-1), { text: "backup: recipe backup exit 1 · disk full", tone: "warn" }, "a red retry warns");
     const after = failedProblems(engine);
-    assert.deepEqual(after.map((p) => p.text), ["backup failed 07:30 · recipe backup exit 1 · disk full"], "the retry's red word replaces the night's");
+    assert.deepEqual(after.map((p) => p.text), ["backup failed at 07:30: recipe backup exit 1 · disk full"], "the retry's red word replaces the night's");
     assert.ok(after[0]!.since >= local(2026, 9, 6, 7, 30));
-    assert.deepEqual(after[0]!.remedy, { label: "Run now", command: { type: "automation.run", id } });
+    assert.deepEqual(after[0]!.remedy, { label: "Run Now", command: { type: "automation.run", id } });
     // The brain's run verb hears the same outcome.
     handsBg.kevinActed();
     const verb = await engine.automations.change(id, "run");
@@ -327,7 +327,7 @@ test("SL-15: a folder watcher's failed filing offers Open Console: Run now has n
     await settle(80);
     const problems = failedProblems(engine);
     assert.equal(problems.length, 1);
-    assert.match(problems[0]!.text, /^file papers failed \d\d:\d\d · gone\.pdf is gone before it could be filed$/);
+    assert.match(problems[0]!.text, /^file papers failed at \d\d:\d\d: gone\.pdf is gone before it could be filed$/);
     assert.deepEqual(problems[0]!.remedy, { label: "Open Console", command: { type: "open-console" } });
   } finally {
     await engine.stop();
@@ -355,8 +355,8 @@ test("SL-15: the shell gate's refusal at fire offers Open Console; the same word
     assert.equal(calls.length, 1);
     let problems = failedProblems(engine);
     assert.equal(problems.length, 1);
-    assert.match(problems[0]!.text, /^backup failed 23:00 · recipe backup exit 1 · refused: /);
-    assert.deepEqual(problems[0]!.remedy, { label: "Run now", command: { type: "automation.run", id } }, "a red exit is worth a retry");
+    assert.match(problems[0]!.text, /^backup failed at 23:00: recipe backup exit 1 · refused: /);
+    assert.deepEqual(problems[0]!.remedy, { label: "Run Now", command: { type: "automation.run", id } }, "a red exit is worth a retry");
     // Night two: the gate refuses the saved text at fire; nothing runs, and a retry would be refused the same way.
     verdict.v = "refuse";
     clock.t = local(2026, 9, 6, 23, 0);
@@ -364,7 +364,7 @@ test("SL-15: the shell gate's refusal at fire offers Open Console; the same word
     await settle(60);
     assert.equal(calls.length, 1, "the refused recipe never ran");
     problems = failedProblems(engine);
-    assert.deepEqual(problems.map((p) => p.text), ["backup failed 23:00 · recipe backup refused: it writes outside the home folder"]);
+    assert.deepEqual(problems.map((p) => p.text), ["backup failed at 23:00: recipe backup refused: it writes outside the home folder"]);
     assert.deepEqual(problems[0]!.remedy, { label: "Open Console", command: { type: "open-console" } });
   } finally {
     await engine.stop();
@@ -384,7 +384,7 @@ test("SL-15: a failure a retry cannot fix (the chip is off) offers Open Console,
     await settle(80);
     const problems = failedProblems(engine);
     assert.equal(problems.length, 1);
-    assert.match(problems[0]!.text, /^standup failed \d\d:\d\d · open is off in Settings › Automations › While asleep$/);
+    assert.match(problems[0]!.text, /^standup failed at \d\d:\d\d: open is off in Settings › Automations › While asleep$/);
     assert.deepEqual(problems[0]!.remedy, { label: "Open Console", command: { type: "open-console" } });
   } finally {
     await engine.stop();
@@ -432,7 +432,7 @@ test("zone: awake, the app's clock.changed reads a move east that put 07:10 behi
     assert.deepEqual(missedEvents(w, id).map((e) => e.why), ["zone-moved"], "the stream entry's event says why");
     const problems = engine.snapshot().problems.filter((p) => p.kind === "automation.missed");
     assert.equal(problems.length, 1);
-    assert.match(problems[0]!.text, /^missed Wake up 07:10 · the time zone moved$/);
+    assert.match(problems[0]!.text, /^Missed Wake up at 07:10: the time zone moved$/);
     assert.match(engine.automations.table.get(id)!.lastDetail ?? "", /the time zone moved/);
   } finally {
     await engine.stop();

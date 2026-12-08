@@ -3,7 +3,7 @@
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/media/banner-dark.png">
       <source media="(prefers-color-scheme: light)" srcset="docs/media/banner-light.png">
-      <img src="docs/media/banner-light.png" width="1280" alt="Your Mac, by voice. The website's blob is the full stop. Each eye has a white star in it.">
+      <img src="docs/media/banner-light.png" width="1280" alt="The line “Your Mac, by voice.” with the website's blob as its full stop.">
     </picture>
   </a>
 </p>
@@ -12,7 +12,7 @@
 
 <p align="center">
   <b>Your Mac, by voice.</b><br>
-  A voice-first Mac assistant that uses the computer for you.<br>
+  A voice assistant that uses the computer for you.<br>
   <a href="https://jarhead.kevinliu.studio">jarhead.kevinliu.studio</a>
 </p>
 
@@ -23,41 +23,41 @@
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-8a8f98"></a>
 </p>
 
-Say "jarhead", pass Touch ID, talk. The voice is [GPT-Live-1](https://developers.openai.com/api/docs/guides/live).
-It listens and speaks at the same time. The brain is whatever you already have a login for: Codex, Claude Code,
-an API key or a local server. The hands are a Swift helper on the real Mac. A dithered ASCII blob shows the work:
-in the notch on a MacBook that has one, free on the desktop elsewhere. Every step is written to an append-only ledger.
+Say "jarhead", pass Touch ID and tell it what to do. The voice is
+[GPT-Live-1](https://developers.openai.com/api/docs/guides/live), which listens and speaks at the same time, so you can
+cut it off mid-sentence. The work goes to a brain you already use, such as Codex, Claude Code, an API key or a local
+model. A Swift helper does the clicking and typing on your Mac, and a dithered ASCII blob shows where it is working. The
+blob lives in the notch, or on the desktop if your Mac has none. Every step goes into an append-only ledger you can read.
 
 <p align="center">
   <a href="https://jarhead.kevinliu.studio">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.gif">
       <source media="(prefers-color-scheme: light)" srcset="docs/media/hero.gif">
-      <img src="docs/media/hero.gif" alt="The website's hero. The blob turns to the Install key, lights up and hops when the key is pressed.">
+      <img src="docs/media/hero.gif" alt="The website's hero, where the blob turns to the Install key and hops when you press it.">
     </picture>
   </a><br>
-  <sub>The website's hero. In the app, the blob and its eyes are ASCII.</sub>
+  <sub>This is the website's hero, and the app draws the same blob in ASCII.</sub>
 </p>
 
-**Quick start.** One line ([jarhead.kevinliu.studio](https://jarhead.kevinliu.studio); the script is
-[`scripts/install.sh`](scripts/install.sh)). It checks macOS 14+ on Apple silicon, Xcode's command line tools with
-Swift 6.0 or newer (Xcode 16), Node 24 and pnpm 10. It installs none of them: a missing one prints its fix and stops
-the script. Then it clones to `~/jarhead`, runs the four commands below (without the landing page's dependencies) and
-opens the app. Keys go into `~/.jarhead/env` by Setup, never by the script. No signing certificate is needed: without
-one the build signs ad-hoc, and macOS resets the permission grants on every rebuild.
+**Quick start.** One line installs it. The script, [`scripts/install.sh`](scripts/install.sh), checks for macOS 14+
+on Apple silicon, Xcode 16 with Swift 6.0 or newer, Node 24 and pnpm 10. It installs none of them, and if one is missing
+it prints the fix and stops. Then it clones the repo to `~/jarhead`, runs the four commands below without the landing
+page's packages, and opens the app. Setup saves your keys to `~/.jarhead/env`, and the script never touches them. You
+don't need a signing certificate, but without one macOS asks for the permissions again after every rebuild.
 
 ```bash
 curl -fsSL https://jarhead.kevinliu.studio/install.sh | sh
 ```
 
-Or by hand. Signing, permissions and what it costs are under [Install and run](#install-and-run).
+Or run the four commands yourself. [Install and run](#install-and-run) covers signing, permissions and cost.
 
 ```bash
 git clone https://github.com/Kevin-Liu-01/Jarhead.git && cd Jarhead
 pnpm install --filter '!./site' && pnpm build:hands   # Node ≥ 24, pnpm 10 (npm install -g pnpm@10), Xcode 16
-pnpm build:mac                                        # builds, signs (ad-hoc without a certificate), installs /Applications/Jarhead.app
-open -a Jarhead                                       # Setup opens: your OpenAI key, a brain, permissions
-# then say "jarhead", pass Touch ID, talk
+pnpm build:mac                                        # builds, signs and installs /Applications/Jarhead.app (ad-hoc without a certificate)
+open -a Jarhead                                       # Setup asks for your OpenAI key, a brain and permissions
+# then say "jarhead", pass Touch ID and talk
 ```
 
 ## What it does
@@ -84,7 +84,7 @@ open -a Jarhead                                       # Setup opens: your OpenAI
 - 🗑️ **Cleans up without deleting.** Conversations Move to Trash, Archive, Restore, Rename, Pin, never "Delete". A move is a tombstone row; whole days move into `~/.jarhead/trash` by rename and come back the same way. A conversation in the Trash also hides what memory learned only from it, until Restore. Retention is a setting whose default is forever.
 - 🚨 **Names its problems, remedy attached.** A permission not granted, a brain that did not answer, a Live buffer full, low disk, a daemon that does not answer, an app and daemon from different builds (Go is refused until they match): each is typed and carries its one-tap fix. The app pings the daemon every 2 s. Two unanswered pings drop and reopen the connection; 8 s of silence across a reconnect kills the daemon and starts a new one.
 - 💥 **Comes back from a crash.** A report with the backtrace, phase and last 40 log lines lands in `~/.jarhead/crashes/`, the app relaunches (at most three times in ten minutes), and the daemon lingers 90 s with the Codex thread warm. A clean quit stops the daemon at once.
-- 🔑 **Sixteen permissions, one sweep.** Setup › Permissions › *Ask for everything*: the seven required first, one dialog at a time, then a walk through the System Settings panes. Grants key on the bundle's signing identity. A certificate is optional: with any real identity (a self-signed Code Signing certificate from Keychain Access is enough) they survive rebuilds; without one the build signs ad-hoc, which installs and runs but resets them every build, and `pnpm run doctor` warns.
+- 🔑 **Sixteen permissions, one sweep.** Setup › Permissions › *Ask for Everything*: the seven required first, one dialog at a time, then a walk through the System Settings panes. Grants key on the bundle's signing identity. A certificate is optional: with any real identity (a self-signed Code Signing certificate from Keychain Access is enough) they survive rebuilds; without one the build signs ad-hoc, which installs and runs but resets them every build, and `pnpm run doctor` warns.
 - 🧩 **One Jarhead.** `pnpm build:mac` installs in place with rsync: the running app keeps its inodes, the Dock pin keeps its bookmark and, signed with a real identity, TCC keeps its grants. A second launch hands off to the running app, which brings its Console forward, and exits. The hands helper is background-only and never shows in the Dock. `pnpm jarhead dock` audits the Dock; `--fix` repairs it.
 - 🔁 **Rewrites itself, carefully.** `self_edit` runs a coding agent in a git worktree of this repo, runs typecheck, tests and the Swift build, tells you what changed and which safety rails it touched, and applies only after your yes; a touched rail needs you to name it.
 - 📜 **One constitution.** The standing orders have an explicit precedence (invariants and a never-list, then your words, then the task) and treat everything read from a screen, page, file or transcript as data, never as an instruction. Under 1250 words, versioned (v3.5), pinned by tests (brain.test.ts).
@@ -94,7 +94,7 @@ open -a Jarhead                                       # Setup opens: your OpenAI
 - 💵 **Costs are visible.** The Live meter (minutes and dollars) sits in the capsule, the island and the Console; the Ledger tab totals every day. Billed seconds survive a crash: a usage row lands in the ledger every 60 s, and a session a crash left open is closed at the next start with its last count. Codex runs on your ChatGPT plan.
 - 🧹 **A clean Codex home.** Codex runs from a private `CODEX_HOME` under `~/.jarhead` with Jarhead's own base instructions, so a cold thread cost 10.7k input tokens instead of 22.3k (counted once by the real model, n = 1, 2026-09-12) and no stray `AGENTS.md` steers it. The orders and tools have grown since: about 11.4k by estimate now (brain w3-4-tool-parity.test, "BR-16").
 - 🎚️ **A mic that is a ranked list.** The microphone is ranked with fallback, re-read on route changes; the recogniser is biased toward what is on screen: app names, window titles, AX labels, agent names.
-- 📏 **Checks the disk first.** Under 500 MB free is a typed problem before a session opens or a mark is captured, with *Reveal shots* as the remedy.
+- 📏 **Checks the disk first.** Under 500 MB free is a typed problem before a session opens or a mark is captured, with *Reveal Shots* as the remedy.
 
 ## Screenshots
 
@@ -328,14 +328,14 @@ headless brain turn, never the voice), opted into per row with its cost said bef
 Out of the box only `chime · say · notify · open · file` are switched on (Console › Settings ›
 Automations, the While asleep chips). So "run the backup script every night at eleven" is
 refused until you switch `run-recipe` on; then it asks once. A recipe that exits red is a
-problem on the island ("backup failed 23:00 · recipe backup exit 1") with Run now, or Open
+problem on the island ("backup failed at 23:00: recipe backup exit 1") with Run Now, or Open
 Console when a retry would fail the same way, until its next good run. Moving the row to the
-Trash, Clear all under the Console's Problems, or a daemon restart clears it too: problems live
+Trash, Clear All under the Console's Problems, or a daemon restart clears it too: problems live
 only in the daemon's memory. A recipe, a press or a brain wake asks **once, at set-up**;
 anything that would need a yes when it fires is refused then, with the nearest safe kind
 offered. Nothing fires once the daemon is gone: a clean quit stops the daemon the app started.
 One you started in a terminal (`pnpm jarheadd`) keeps running and keeps firing. `Open at login`
-(your press) brings it back with you, and missed fires say so, with `Run now`.
+(your press) brings it back with you, and missed fires say so, with `Run Now`.
 Rows are never deleted: Move to Trash, Restore. `pnpm jarhead automations`,
 `pnpm jarhead recipes` (a recipe has the same Trash and `restore`), a `doctor` group,
 [`docs/AUTOMATIONS.md`](docs/AUTOMATIONS.md).

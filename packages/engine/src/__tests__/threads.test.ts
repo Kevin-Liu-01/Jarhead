@@ -635,7 +635,7 @@ test("a new request while a thread runs parks the parent (its threads carry on) 
     await settle();
     const parent = engine.snapshot().delegations.find((d) => d.liveId === "item_1")!;
     assert.equal(parent.status, "running", "parked, not cancelled");
-    assert.ok(parent.steps.some((s) => s.kind === "note" && /Kevin asked something else; the threads carry on/.test(s.text ?? "")));
+    assert.ok(parent.steps.some((s) => s.kind === "note" && /Kevin asked something else, and the threads carry on/.test(s.text ?? "")));
     assert.equal(brain.tasks.length, 2, "the new task runs");
     assert.ok(busy(threadsOf(w)[0]), "the thread was not cut");
     assert.equal(w.threads.byName("Spotify")!.cancels, 0);
@@ -693,7 +693,7 @@ test("one question floor: the first thread's question is spoken with its name, t
     assert.equal(hands.named("click").length, 0, "nothing clicked yet");
     // The Console's Allow on Spotify's pane is refused: the floor is Slack's.
     const refused = await engine.threads.answerYes(named(w, "Spotify")!.id);
-    assert.deepEqual(refused, { ok: false, reason: "another question is on the floor: Slack's" });
+    assert.deepEqual(refused, { ok: false, reason: "answer Slack's question first" });
     assert.equal(hands.named("click").length, 0);
 
     // Kevin: "yes". The floor's thread re-runs its tool on a confirmation turn of its own; the main brain's turn carries on.

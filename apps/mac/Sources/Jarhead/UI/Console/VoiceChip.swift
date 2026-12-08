@@ -12,14 +12,14 @@ import SwiftUI
 /// Every literal the voice switch says: the chip, the foot, the Settings line, the stream's switch
 /// row, the toast the engine spells the same way. Pinned by `check-kit`.
 enum VoiceSwitchWords {
-    static let switchNow = "Switch now"
+    static let switchNow = "Switch Now"
     static let waits = ConsoleMenuWords.waits
     static let accentHead = "Accent"
     static let oneRestart = "one restart"
     static let dot = " · "
     static let arrow = "voice → "
     /// Setup › Voice's hint under the long-word segments.
-    static let setupHint = "English at all times · heard at the first Go"
+    static let setupHint = "Jarhead always speaks English, and you hear this voice at the first Go."
     /// The tips ride on `HelpCopy` (check-copy pins them); spelled here so every site says the same.
     static let switchTip = HelpCopy.switchVoice.hint
     static let switchTipBusy = HelpCopy.switchVoiceBusy.hint
@@ -43,12 +43,12 @@ enum VoiceSwitchWords {
         case .connecting: return "\(name): heard at the next wake"
         case .asleep, .error: return "\(name): heard at the next Go"
         case .listening, .speaking, .thinking, .acting, .muted:
-            return busy ? "\(name): busy · heard at the next wake" : "\(name): ⏎ picks · Switch now hears it · one restart"
+            return busy ? "\(name): heard at the next wake, because work is running" : "\(name): ⏎ picks it, and \(switchNow) restarts the session to hear it"
         }
     }
 
-    /// Under Accent while a pick waits: `one restart · Ballad until you switch`. Pinned.
-    static func waitsLine(current: String) -> String { "\(oneRestart)\(dot)\(current) until you switch" }
+    /// Under Accent while a pick waits: `Ballad speaks until you switch`. Pinned.
+    static func waitsLine(current: String) -> String { "\(current) speaks until you switch" }
 
     /// The stream's mono meta row: `voice → Marin 🇬🇧 · one restart · 0.7 s` (the figure only when the row carries it). Pinned.
     static func switched(name: String, flag: String?, ms: Double?) -> String {
@@ -57,7 +57,7 @@ enum VoiceSwitchWords {
         return parts.joined(separator: dot)
     }
 
-    /// The toast on a pick while awake: `Marin 🇬🇧 at the next wake · Switch now`. Pinned.
+    /// The toast on a pick while awake: `Marin 🇬🇧 at the next wake · Switch Now`. Pinned.
     static func toast(name: String, flag: String?) -> String { "\(named(name, flag: flag)) at the next wake\(dot)\(switchNow)" }
 }
 

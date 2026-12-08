@@ -561,7 +561,7 @@ export class AutomationExecutor {
     const cap = this.opts.settings().automations.wakeBudgetMinutesPerDay * 60;
     const spent = this.opts.brainSpentToday();
     if (cap <= 0 || spent + action.budget.seconds > cap) {
-      this.opts.problem("automation.budget", `brain minutes for automations are spent today (${Math.round(spent / 60)} of ${Math.round(cap / 60)} min)`);
+      this.opts.problem("automation.budget", `Brain minutes for automations are spent: ${Math.round(spent / 60)} of ${Math.round(cap / 60)} min today`);
       return { ok: false, detail: "budget" };
     }
     // Reserved now, before anything awaits: the next row's check sees this turn's budget as spent.

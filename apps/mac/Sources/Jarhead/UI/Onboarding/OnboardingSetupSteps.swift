@@ -29,11 +29,11 @@ struct OnboardingPermissionsStep: View, Equatable {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             OnboardingHead("Permissions",
-                           "Everything Jarhead can use, asked for one dialog at a time (the seven it needs first). Full Disk Access has no dialog: System Settings opens on the right pane and the app is revealed for dragging in. Grants made in System Settings show up here on their own.") {
+                           "Jarhead asks for each permission in its own dialog, starting with the seven it needs. Full Disk Access has no dialog, so System Settings opens on its pane for you to drag Jarhead in.") {
                 if !running {
-                    Button("Ask for everything") { actions.permissions.requestAll() }
+                    Button("Ask for Everything") { actions.permissions.requestAll() }
                         .buttonStyle(ConsoleButtonStyle(kind: .ghost, height: 26, small: true))
-                        .consoleHelp("Required kinds first, then the rest; each dialog is awaited before the next")
+                        .consoleHelp("Ask for each permission in turn, required first")
                         .disabled(permissions.isEmpty)
                         .transition(.opacity)
                 }
@@ -45,9 +45,9 @@ struct OnboardingPermissionsStep: View, Equatable {
             group(OnboardingWords.moreFold, OnboardingWords.moreHead, optional, defaultOpen: false)
             // Grants are re-read from a fresh process every few seconds and the hands
             // helper restarts itself when one appears, so nothing here needs a relaunch.
-            ConsoleHint("Switches take effect here within a few seconds, with no relaunch. \(granted) of \(max(permissions.count, 1)) granted.", indent: 0)
+            ConsoleHint("Switches you turn on in System Settings show up here in a few seconds and need no relaunch. \(granted) of \(max(permissions.count, 1)) granted.", indent: 0)
             if permissions.contains(where: { ($0.kind == .accessibility || $0.kind == .screenRecording) && $0.grant != .granted }) {
-                ConsoleHint("Already switched on in System Settings but still not ready here? That row was made by an earlier build: remove Jarhead from the list with the − button, press Request, and switch the new row on.", indent: 0)
+                ConsoleHint("Switched on in System Settings but still not ready here? That entry belongs to an earlier build of Jarhead. Remove it with the − button, press Request, and switch the new one on.", indent: 0)
                     .transition(Motion.appear)
             }
         }
@@ -57,7 +57,7 @@ struct OnboardingPermissionsStep: View, Equatable {
         .animation(Motion.gentle, value: sweep)
     }
 
-    /// A fold of rows: `required 3 of 7` open, `more it can use 3 of 9` folded with its count and
+    /// A fold of rows: `Required 3 of 7` open, `Optional 3 of 9` folded with its count and
     /// the missing ones as one badge — so 620 × 520 holds the required set (the design's Setup row).
     private func group(_ id: String, _ title: String, _ rows: [PermissionInfo], defaultOpen: Bool) -> some View {
         let granted = rows.filter { $0.grant == .granted }.count
@@ -109,12 +109,12 @@ struct OnboardingPermissionsStep: View, Equatable {
                         .fixedSize(horizontal: false, vertical: true)
                         .contentTransition(.opacity)
                     Spacer(minLength: 8)
-                    Button { actions.permissions.openSettings(kind) } label: { Label(waiting ? "Open Settings" : "Open again", systemImage: "gearshape.fill") }
+                    Button { actions.permissions.openSettings(kind) } label: { Label(waiting ? "Open Settings" : "Open Again", systemImage: "gearshape.fill") }
                         .buttonStyle(ConsoleButtonStyle(kind: .ghost, height: 22, small: true))
                         .consoleHelp(waiting ? "Open the System Settings pane" : "Open that System Settings pane again")
                     Button("Next") { actions.permissions.sweepNext() }
                         .buttonStyle(ConsoleButtonStyle(kind: .ghost, height: 22, small: true))
-                        .consoleHelp(waiting ? "Skip it for now" : "On to the next pane")
+                        .consoleHelp(waiting ? "Skip it for now" : "Go to the next pane")
                 }
             }
             if sweep.dryRun {
@@ -134,16 +134,16 @@ struct OnboardingPermissionsStep: View, Equatable {
     /// alive), Full Disk Access's drag-in, a pane shared by several kinds, or one switch.
     static func instruction(_ sweep: PermissionSweepProgress, _ kind: PermissionKind) -> String {
         if sweep.stage == .waiting {
-            let later = kind == .screenRecording || kind == .inputMonitoring ? " (choose Later if it offers to quit)" : ""
-            return "allow it in the dialog, or switch Jarhead on in the pane\(later); this moves on by itself, or press Next to skip"
+            let later = kind == .screenRecording || kind == .inputMonitoring ? " If macOS offers to quit Jarhead, choose Later." : ""
+            return "Allow it in the dialog or switch Jarhead on in the pane.\(later) Setup moves on by itself, and Next skips it."
         }
         if kind == .fullDiskAccess {
-            return "drag Jarhead.app from the Finder window into the list and switch it on; come back and this moves on by itself, or press Next"
+            return "Drag Jarhead.app from the Finder window into the list, switch it on, then come back. Setup moves on by itself, and Next skips it."
         }
         if sweep.group.count > 1 {
-            return "switch Jarhead on for each of them, come back, and this moves on by itself, or press Next"
+            return "Switch Jarhead on for each of them, then come back. Setup moves on by itself, and Next skips it."
         }
-        return "switch Jarhead on, come back, and this moves on by itself, or press Next"
+        return "Switch Jarhead on, then come back. Setup moves on by itself, and Next skips it."
     }
 
     /// Icon · label (+ required badge) / why / detail · Request or Open Settings · status dot.
@@ -180,7 +180,7 @@ struct OnboardingPermissionsStep: View, Equatable {
                 }
                 .buttonStyle(ConsoleButtonStyle(kind: .ghost, height: 22, small: true))
                 .disabled(running)
-                .consoleHelp(opensSettings ? "Open System Settings on the pane\(info.kind == .fullDiskAccess ? " and reveal Jarhead.app for dragging in" : "")"
+                .consoleHelp(opensSettings ? "Open the pane in System Settings\(info.kind == .fullDiskAccess ? " and show Jarhead.app" : "")"
                       : "Ask for \(info.label.lowercased()) access")
                 .frame(height: 20)
                 .transition(ConsoleMotion.arriveLeave)
@@ -239,7 +239,7 @@ struct OnboardingWakeStep: View, Equatable {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             OnboardingHead("Wake",
-                           "A phrase wakes Jarhead without a click. It then asks you to prove it's you before the paid session opens.")
+                           "A phrase wakes Jarhead without a click. Then it asks you to prove it's you before the paid session opens.")
             VStack(alignment: .leading, spacing: 6) {
                 // `On | Off` as a word, with the consequence beside it — never a blue switch.
                 setupRow(OnboardingWords.wakeLabel) {
@@ -263,7 +263,7 @@ struct OnboardingWakeStep: View, Equatable {
                     VStack(alignment: .leading, spacing: 5) {
                         // Field + Set until one is set, then `● set · Clear · Change`; a rejection is the red
                         // ring, the shake and the red line under — the typed words stay for a second try.
-                        ConsoleSecretRow(placeholder: passphraseSet ? "set · replace" : "words you can say", onFile: passphraseSet,
+                        ConsoleSecretRow(placeholder: passphraseSet ? "new passphrase" : "words you can say", onFile: passphraseSet,
                                          statusText: OnboardingWords.passphraseSet, verb: OnboardingWords.set, error: passphraseError,
                                          accessibilityLabel: "Wake passphrase", draft: $passphrase,
                                          clear: passphraseSet ? { actions.clearPassphrase(); passphraseError = nil } : nil,
@@ -334,7 +334,7 @@ struct OnboardingWakeStep: View, Equatable {
                     .accessibilityLabel(heard.isEmpty ? "Nothing heard yet" : "Heard: \(heard)")
                 Spacer(minLength: 0)
             }
-            ConsoleHint("Listening happens only while Jarhead is asleep, on this Mac; nothing it hears is sent anywhere.", indent: 0)
+            ConsoleHint("While Jarhead sleeps, it listens for the wake word on this Mac and sends nothing it hears anywhere.", indent: 0)
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 6).fill(ConsoleTheme.raised))
@@ -348,8 +348,8 @@ struct OnboardingWakeStep: View, Equatable {
         case .off(let reason): return GateMeta(symbol: "moon.zzz.fill", color: ConsoleTheme.titanium, live: false, text: "Not listening", detail: reason)
         case .listening: return GateMeta(symbol: "ear.fill", color: ConsoleTheme.listening, live: true, text: "Listening for the wake word", detail: nil)
         case .heard: return GateMeta(symbol: "ear.fill", color: ConsoleTheme.speaking, live: false, text: "Heard it", detail: nil)
-        case .authenticating(let method): return GateMeta(symbol: "lock.fill", color: ConsoleTheme.thinking, live: true, text: "Authenticating", detail: method)
-        case .granted: return GateMeta(symbol: "checkmark.circle.fill", color: ConsoleTheme.acting, live: false, text: "Authenticated, waking", detail: nil)
+        case .authenticating(let method): return GateMeta(symbol: "lock.fill", color: ConsoleTheme.thinking, live: true, text: "Checking it's you", detail: method)
+        case .granted: return GateMeta(symbol: "checkmark.circle.fill", color: ConsoleTheme.acting, live: false, text: "Waking up", detail: nil)
         case .denied(let reason): return GateMeta(symbol: "xmark.circle.fill", color: ConsoleTheme.error, live: false, text: "Denied", detail: reason)
         case .lockedOut(let until):
             return GateMeta(symbol: "lock.slash.fill", color: ConsoleTheme.error, live: false, text: "Locked out",
@@ -393,7 +393,7 @@ struct OnboardingWakeStep: View, Equatable {
             passphrase = ""
             passphraseError = nil
         } else {
-            passphraseError = "Too short. Use a few words you can say out loud."
+            passphraseError = "That's too short. Use a few words you can say out loud."
         }
     }
 }

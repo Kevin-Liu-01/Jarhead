@@ -84,7 +84,7 @@ test("'what is spotify doing' as an ear partial: the status line reaches Live wi
     const aside = engine.snapshot().delegations.find((d) => d.liveId === "item_3")!;
     assert.equal(aside.status, "done");
     assert.match(aside.summary ?? "", /^Slack is /);
-    assert.ok(aside.steps.some((s) => s.kind === "note" && /thread verb/.test(s.text ?? "")));
+    assert.ok(aside.steps.some((s) => s.kind === "note" && /^answered ".+" without the brain/.test(s.text ?? "")));
     await until(() => live.commentary.some((c) => /^Slack is /.test(c)), 1500);
     assert.equal(brain.tasks.length, tasks, "still no generation");
     assert.equal(brain.cancels, 0);
@@ -430,7 +430,7 @@ test("'spotify, skip this song' from Live is a follow-up turn on Spotify's own b
   }
 });
 
-test("thread.answer: Allow on Spotify's pane while Slack's question holds the floor is refused ('another question is on the floor: Slack's') and arms nothing; Allow on Slack's pane arms once and resumes it; Deny on the promoted question forgets that lane's alone; thread.stop main parks the main turn and never the interrupt", async () => {
+test("thread.answer: Allow on Spotify's pane while Slack's question holds the floor is refused ('answer Slack's question first') and arms nothing; Allow on Slack's pane arms once and resumes it; Deny on the promoted question forgets that lane's alone; thread.stop main parks the main turn and never the interrupt", async () => {
   const w = world();
   const { engine, live, hands, brain, events } = w;
   try {
@@ -455,7 +455,7 @@ test("thread.answer: Allow on Spotify's pane while Slack's question holds the fl
     events.length = 0;
     // Misrouted: Spotify's pane while Slack holds the floor.
     await engine.command({ type: "thread.answer", threadId: spotifyId, yes: true });
-    assert.ok(events.some((e) => e.type === "toast" && e.text === "another question is on the floor: Slack's"));
+    assert.ok(events.some((e) => e.type === "toast" && e.text === "answer Slack's question first"));
     assert.equal(results["Spotify"]!.length, 1, "nothing re-ran");
     assert.equal(results["Slack"]!.length, 1);
     assert.equal(hands.named("click").length, 0, "nothing clicked");

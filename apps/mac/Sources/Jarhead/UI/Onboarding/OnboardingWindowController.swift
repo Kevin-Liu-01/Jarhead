@@ -175,7 +175,7 @@ final class OnboardingSession: ObservableObject {
     @Published private(set) var forward = true
     /// The window is on screen; the permissions poll runs only while it is.
     @Published var visible = false
-    /// The current step has edits it has not sent yet; the footer says "Save & continue".
+    /// The current step has edits it has not sent yet; the footer says "Save & Continue".
     @Published private(set) var dirty = false
     /// Bumped on every reopen; the step views are keyed on it so their drafts reset.
     @Published private(set) var generation = 0
@@ -245,7 +245,7 @@ struct OnboardingModel: Equatable {
     var wakePassphraseSet: Bool
     /// Every permission as this process last read it (AppState's permissions region).
     var permissions: [PermissionInfo]
-    /// The "Ask for everything" sweep while it runs (and its summary for a while after).
+    /// The "Ask for Everything" sweep while it runs (and its summary for a while after).
     var sweep: PermissionSweepProgress?
 
     @MainActor init(state: AppState) {
@@ -329,9 +329,9 @@ struct OnboardingReport: Equatable {
         return kind.label
     }
 
-    /// The Done page's data line from the engine's rows: "Voice in the cloud (OpenAI); brain and
-    /// memory on this Mac." / "Voice, brain and memory in the cloud." / "Voice in the cloud;
-    /// brain on this Mac; memory by keywords." — the phrase is per row, never a global promise.
+    /// The Done page's data line from the engine's rows: "Voice in the cloud, brain and memory on
+    /// this Mac." / "Voice, brain and memory in the cloud." / "Voice in the cloud, brain on this
+    /// Mac, memory by keywords." — the phrase is per row, never a global promise.
     static func dataLine(_ paths: [DataPath]) -> Line? {
         guard let brain = paths.first(where: { $0.what == "brain" }),
               let memory = paths.first(where: { $0.what == "memory" }) else { return nil }
@@ -355,9 +355,9 @@ struct OnboardingReport: Equatable {
             return Line(mark: .neutral, text: "Voice, brain and memory in the cloud.")
         }
         if brainPhrase == "brain on this Mac", memoryPhrase == "memory on this Mac" {
-            return Line(mark: .neutral, text: "Voice in the cloud (OpenAI); brain and memory on this Mac.")
+            return Line(mark: .neutral, text: "Voice in the cloud, brain and memory on this Mac.")
         }
-        return Line(mark: .neutral, text: "Voice in the cloud; \(brainPhrase); \(memoryPhrase).")
+        return Line(mark: .neutral, text: "Voice in the cloud, \(brainPhrase), \(memoryPhrase).")
     }
 
     /// The model id worth showing next to the brain: none when the engine's own
@@ -416,7 +416,7 @@ struct OnboardingReport: Equatable {
         } else if phrases.isEmpty {
             wake = Line(mark: .attention, text: "No wake phrases")
         } else if m.wake.auth == .passphrase, !m.wakePassphraseSet {
-            wake = Line(mark: .attention, text: "Passphrase auth, but no passphrase set")
+            wake = Line(mark: .attention, text: "Asks for a passphrase, but none is set")
         } else {
             let auth = m.wake.auth == .either && !m.wakePassphraseSet ? "Touch ID" : m.wake.auth.label
             wake = Line(mark: .ok, text: "“\(phrases[0])” · \(auth)")
@@ -474,11 +474,11 @@ enum OnboardingBench {
         let voice = path("voice", "cloud", "OpenAI gpt-live-1: every word heard and said, billed per second of open session")
         let web = path("web", "cloud", "the sites you ask for (web_fetch, web_search)")
         let local = OnboardingReport.dataLine([voice, path("brain", "mac", "qwen3.5:27b on Ollama 0.34.0, and nothing leaves"), path("memory", "mac", "embeddings embeddinggemma 768 dims · extractor qwen3.5:27b, and nothing leaves"), web])
-        check(local?.text == "Voice in the cloud (OpenAI); brain and memory on this Mac.", "Done data line, local brain and memory: \(local?.text ?? "nil")")
+        check(local?.text == "Voice in the cloud, brain and memory on this Mac.", "Done data line, local brain and memory: \(local?.text ?? "nil")")
         let cloud = OnboardingReport.dataLine([voice, path("brain", "cloud", "OpenAI via your ChatGPT login gpt-5.3-codex: screenshots and tool results leave"), path("memory", "cloud", "text-embedding-3-small + a mini model, so item text and closed conversations leave"), web])
         check(cloud?.text == "Voice, brain and memory in the cloud.", "Done data line, everything in the cloud: \(cloud?.text ?? "nil")")
         let keywords = OnboardingReport.dataLine([voice, path("brain", "mac", "qwen3.5:27b on Ollama 0.34.0, and nothing leaves"), path("memory", "mac", "keywords · rules, and nothing leaves"), web])
-        check(keywords?.text == "Voice in the cloud; brain on this Mac; memory by keywords.", "Done data line, memory by keywords: \(keywords?.text ?? "nil")")
+        check(keywords?.text == "Voice in the cloud, brain on this Mac, memory by keywords.", "Done data line, memory by keywords: \(keywords?.text ?? "nil")")
         check(OnboardingReport.dataLine([]) == nil, "no data line before the engine has said")
         check(OnboardingBrainStep.defaultModel(.local) == "" && OnboardingBrainStep.takesBaseUrl(.local) && !OnboardingBrainStep.takesBaseUrl(.codex), "the Local kind: no default model, takes a server pin")
         return out

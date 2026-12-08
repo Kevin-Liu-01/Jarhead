@@ -60,11 +60,11 @@ wake-brain`. A row carries 1–3 actions in order, at most one acting kind (`ope
 `run-recipe`, `press`, `wake-brain`). Clauses: `window`, `days`, `once`, `cooldown`, `until`,
 `quiet`.
 
-An unattended fire that failed raises `automation.failed` ("backup failed 23:00 · recipe backup
+An unattended fire that failed raises `automation.failed` ("backup failed at 23:00: recipe backup
 exit 1 · disk full"), one per row, on the island and in the Console, so a red night is there in
-the morning. Its remedy is Run now, or Open Console when a retry would fail the same way (the
+the morning. Its remedy is Run Now, or Open Console when a retry would fail the same way (the
 action's chip is off, the recipe is in the Trash, the shell gate wants a yes). The row's next
-green fire, its own or a Run now, clears it, and so does Move to Trash. A Run now that fails
+green fire, its own or a Run Now, clears it, and so does Move to Trash. A Run Now that fails
 renews a problem the row already has, with the retry's words. On a row with none it raises
 nothing, because its toast says how it went.
 
@@ -155,7 +155,7 @@ signal), `resync` decides each due row:
 
 | kind | within its grace | later |
 |---|---|---|
-| alarm (15 min) · timer (10) · reminder (60) | fires now, the head reads `· 12 min late` | `missed` row, the `automation.missed` problem with **Run now**, a repeater rolls on, a one-shot goes `failed: missed` |
+| alarm (15 min) · timer (10) · reminder (60) | fires now, the head reads `· 12 min late` | `missed` row, the `automation.missed` problem with **Run Now**, a repeater rolls on, a one-shot goes `failed: missed` |
 | routine | never late: a 01:00 backup at 09:14 is a surprise, not a routine | skipped and counted (`missed 1`), the next occurrence armed |
 | watcher | n/a | the folder listing is re-baselined; files that landed while down are counted on the row (`N new files not handled`), never replayed |
 
@@ -168,7 +168,7 @@ moved` (MissedWhy `zone-moved`), never rung twice.
 The one mitigation you press is **Open at login** (Settings › Automations): the app registers
 itself with `SMAppService` on your press, so Jarhead and its daemon come back when you log in.
 Waking a closed lid needs root: `pnpm jarhead doctor` prints the exact `pmset` line for you to
-copy and never runs it. `Run now` is refused unless you are there (a session open, or presence
+copy and never runs it. `Run Now` is refused unless you are there (a session open, or presence
 recent). It fires so you hear it.
 
 ## 8. CLI

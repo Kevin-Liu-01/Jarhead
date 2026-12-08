@@ -335,7 +335,7 @@ struct ConsoleRootView: View {
                 // here first made it think the conversation was already on screen and skip the read.
                 Task { @MainActor in await session.openJarhead(chain, from: state, scrollTo: hit.at) }
             } else {
-                state.toast("That conversation is not on the rail", tone: .info)
+                state.toast("Jarhead could not find that conversation.", tone: .info)
             }
         }
         // The engine's "Open Setup" remedy names `jarhead://setup`: the wizard, in-process; the URL

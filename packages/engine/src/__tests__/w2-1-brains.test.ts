@@ -76,7 +76,7 @@ test("E-SIGNEDOUT (audit repro): a brain whose login expired mid-run is a typed 
     }
     const rows = brainRows(engine);
     assert.equal(rows.length, 1, `one row for three failures: ${JSON.stringify(rows)}`);
-    assert.match(rows[0]!.text, /^Codex brain is signed out \(unexpected status 401/);
+    assert.match(rows[0]!.text, /^Codex brain is signed out: unexpected status 401/);
     assert.match(rows[0]!.text, /Run codex login, then press Retry\.$/);
     assert.deepEqual(rows[0]!.remedy, { label: "Retry", command: { type: "problem.retry", kind: "brain.unavailable" } });
     assert.equal(engine.snapshot().brainReady, false);
@@ -108,8 +108,8 @@ test("E-SIGNEDOUT under auto: the signed-out kind is passed over and the next ba
     assert.equal(codex.stops, 1, "the signed-out brain stopped");
     const rows = brainRows(engine);
     assert.equal(rows.length, 1);
-    // The row names the fix and the brain used meanwhile, not "trying the next backend" after the walk has landed.
-    assert.match(rows[0]!.text, /^Codex is signed out \(unexpected status 401.*\)\. Run codex login, then press Retry\. Using Claude Code meanwhile\.$/);
+    // The row names the fix and the brain used meanwhile, not "Jarhead tries another" after the walk has landed.
+    assert.match(rows[0]!.text, /^Codex is signed out: unexpected status 401.*\. Run codex login, then press Retry\. Jarhead uses Claude Code meanwhile\.$/);
     assert.deepEqual(rows[0]!.remedy, { label: "Retry", command: { type: "problem.retry", kind: "brain.unavailable" } });
     assert.ok(said(w).some((s) => s.includes("Codex is signed out. Switching to the next brain. Ask again.")), JSON.stringify(said(w)));
     // The next request runs on Claude Code.
@@ -136,7 +136,7 @@ test("E-SIGNEDOUT: a rate limit and an unreachable server are rows of their own;
     await engine.wake("test");
     delegate(w, "jarhead summarize my last email", "item_1");
     assert.ok(await until(() => brainRows(engine).length === 1));
-    assert.match(brainRows(engine)[0]!.text, /^Anthropic API brain is rate limited \(the Anthropic API is rate limiting us.*\)\. Try again in a minute\.$/);
+    assert.match(brainRows(engine)[0]!.text, /^Anthropic API brain is rate limited: the Anthropic API is rate limiting us.*\. Try again in a minute\.$/);
     assert.equal(engine.snapshot().brainReady, true, "a rate limit is not a lost login");
     next = { status: "failed", error: "could not reach the Anthropic API: getaddrinfo ENOTFOUND api.anthropic.com" };
     nextUtterance(w);
@@ -176,8 +176,8 @@ test("E-SIGNEDOUT: the kinds passed over add up; Codex then Claude Code signed o
     // Both rows stand, each with its own fix and the brain in use meanwhile.
     const texts = brainRows(engine).map((p) => p.text);
     assert.equal(texts.length, 2, JSON.stringify(texts));
-    assert.match(texts.find((t) => t.startsWith("Codex"))!, /^Codex is signed out \(unexpected status 401.*\)\. Run codex login, then press Retry\. Using Anthropic API meanwhile\.$/);
-    assert.match(texts.find((t) => t.startsWith("Claude Code"))!, /^Claude Code is signed out \(unexpected status 401.*\)\. Run claude auth login, then press Retry\. Using Anthropic API meanwhile\.$/);
+    assert.match(texts.find((t) => t.startsWith("Codex"))!, /^Codex is signed out: unexpected status 401.*\. Run codex login, then press Retry\. Jarhead uses Anthropic API meanwhile\.$/);
+    assert.match(texts.find((t) => t.startsWith("Claude Code"))!, /^Claude Code is signed out: unexpected status 401.*\. Run claude auth login, then press Retry\. Jarhead uses Anthropic API meanwhile\.$/);
     // The next request runs on the Anthropic API, and the walk stays there.
     delegate(w, "jarhead what time is it in Tokyo", "item_3");
     assert.ok(await until(() => api.tasks.length === 1));
@@ -202,7 +202,7 @@ test("a usage limit says to come back later, in the server's own words, never 'i
     await explicit.engine.wake("test");
     delegate(explicit, "jarhead summarize my last email", "item_1");
     assert.ok(await until(() => brainRows(explicit.engine).length === 1));
-    assert.equal(brainRows(explicit.engine)[0]!.text, `Codex brain hit its usage limit (${LIMIT}). Try again later.`);
+    assert.equal(brainRows(explicit.engine)[0]!.text, `Codex brain hit its usage limit: ${LIMIT} Try again later.`);
     assert.equal(explicit.engine.snapshot().brainReady, true, "the brain is up; its plan is spent");
   } finally {
     await explicit.engine.stop();
@@ -220,7 +220,7 @@ test("a usage limit says to come back later, in the server's own words, never 'i
     assert.ok(said(auto).some((s) => s.includes("Codex hit its usage limit. Switching to the next brain. Ask again.")), JSON.stringify(said(auto)));
     const rows = brainRows(auto.engine);
     assert.equal(rows.length, 1);
-    assert.equal(rows[0]!.text, `Codex hit its usage limit (${LIMIT}). Press Retry once it resets. Using Claude Code meanwhile.`);
+    assert.equal(rows[0]!.text, `Codex hit its usage limit: ${LIMIT} Press Retry once it resets. Jarhead uses Claude Code meanwhile.`);
   } finally {
     await auto.engine.stop();
   }
@@ -268,7 +268,7 @@ test("E-SIGNEDOUT (review repro): Codex alone under auto signs out mid-conversat
     assert.match(instructions, /summarize my last email from Ben/);
     assert.equal(w.lives[1]!.config?.delegation?.type, "responses");
     const rowsNow = brainRows(engine).map((p) => p.text);
-    assert.ok(rowsNow.some((t) => /^Codex is signed out \(unexpected status 401.*\)\. Run codex login, then press Retry\. Using OpenAI Responses meanwhile\.$/.test(t)), JSON.stringify(rowsNow));
+    assert.ok(rowsNow.some((t) => /^Codex is signed out: unexpected status 401.*\. Run codex login, then press Retry\. Jarhead uses OpenAI Responses meanwhile\.$/.test(t)), JSON.stringify(rowsNow));
   } finally {
     await engine.stop();
   }
@@ -312,7 +312,7 @@ test("E-SIGNEDOUT: a refused key is called a refused key, never 'signed out'; th
     await explicit.engine.wake("test");
     delegate(explicit, "jarhead summarize my last email", "item_1");
     assert.ok(await until(() => brainRows(explicit.engine).length === 1));
-    assert.equal(brainRows(explicit.engine)[0]!.text, `Anthropic API brain's key was refused (${REFUSED}). Check ANTHROPIC_API_KEY in Setup, then press Retry.`);
+    assert.equal(brainRows(explicit.engine)[0]!.text, `Anthropic API brain's key was refused: ${REFUSED}. Check ANTHROPIC_API_KEY in Setup, then press Retry.`);
     assert.ok(said(explicit).some((s) => s.includes("Anthropic API brain's key was refused. Check ANTHROPIC_API_KEY in Setup, then press Retry.")), JSON.stringify(said(explicit)));
     assert.ok(!said(explicit).some((s) => s.includes("signed out")));
   } finally {
@@ -331,7 +331,7 @@ test("E-SIGNEDOUT: a refused key is called a refused key, never 'signed out'; th
     assert.ok(said(auto).some((s) => s.includes("Anthropic API brain's key was refused. Switching to the next brain. Ask again.")), JSON.stringify(said(auto)));
     assert.deepEqual(
       brainRows(auto.engine).map((p) => p.text),
-      [`Anthropic API brain's key was refused (${REFUSED}). Check ANTHROPIC_API_KEY in Setup, then press Retry. Using OpenAI-compatible meanwhile.`],
+      [`Anthropic API brain's key was refused: ${REFUSED}. Check ANTHROPIC_API_KEY in Setup, then press Retry. Jarhead uses OpenAI-compatible meanwhile.`],
     );
   } finally {
     await auto.engine.stop();
@@ -455,7 +455,7 @@ test("F-AUTO-PROBE: a slow start that fails is stopped with the walk's line; a n
     assert.equal(resolved(engine), "anthropic-api");
     fail();
     assert.ok(await until(() => claudes[0]!.stops === 1));
-    assert.ok(brainRows(engine).some((p) => p.text === "Claude Code brain unavailable (Claude Code exited: boom)"), JSON.stringify(brainRows(engine)));
+    assert.ok(brainRows(engine).some((p) => p.text === "Claude Code brain unavailable: Claude Code exited: boom"), JSON.stringify(brainRows(engine)));
     assert.equal(resolved(engine), "anthropic-api");
     // A restart (Retry) starts a new pass; its own slow Claude Code is then left behind by a second restart.
     await engine.restartBrain("test: first");
@@ -575,7 +575,7 @@ test("F-AUTO-PROBE: when every client start is past the patience, the Go lands o
     await none.engine.ready();
     assert.equal(resolved(none.engine), "openai-responses");
     const texts = () => brainRows(none.engine).map((p) => p.text);
-    assert.ok(await until(() => texts().some((t) => t.startsWith("Codex brain unavailable (codex would not start)")) && texts().some((t) => t.startsWith("Claude Code brain unavailable (claude-code would not start)"))), JSON.stringify(texts()));
+    assert.ok(await until(() => texts().some((t) => t.startsWith("Codex brain unavailable: codex would not start")) && texts().some((t) => t.startsWith("Claude Code brain unavailable: claude-code would not start"))), JSON.stringify(texts()));
     assert.equal(resolved(none.engine), "openai-responses");
   } finally {
     await none.engine.stop();

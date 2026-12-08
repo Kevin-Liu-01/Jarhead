@@ -24,7 +24,7 @@ enum ConsoleDisclosureWords {
     static let hands = "Hands"
     static let files = "Files"
     static let grants = "Grants"
-    static let engine = "Engine"
+    static let engine = "Other"
     static let archived = "Archived"
     static let trash = "Trash"
     static let hidden = "Hidden"
@@ -33,8 +33,8 @@ enum ConsoleDisclosureWords {
     /// design12: the Audio head's one badge while Recording is on — titanium, the resting `[Ready]` idiom, not amber.
     static let recording = "recording"
     static let keepForever = "forever"
-    static let fold = "Fold"
-    static let unfold = "Open"
+    static let fold = "Collapse"
+    static let unfold = "Expand"
     static func ofTotal(_ n: Int, _ total: Int) -> String { "\(n) of \(total)" }
     static func cloudMac(cloud: Int, mac: Int) -> String { "\(cloud) cloud · \(mac) mac" }
     static func learned(_ ago: String) -> String { "learned \(ago)" }
