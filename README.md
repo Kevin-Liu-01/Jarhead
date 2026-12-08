@@ -417,7 +417,7 @@ Limits and settings, from the code:
 The site is [jarhead.kevinliu.studio](https://jarhead.kevinliu.studio) (`site/`, a Next app; a plain `pnpm install`,
 then `pnpm -C site dev`).
 macOS 14+, Apple silicon, Xcode 16 or newer (Xcode 16 needs macOS 14.5 or later; the app's SwiftUI uses the macOS 15 SDK,
-back-deployed to macOS 14, so `scripts/install.sh` refuses a Swift older than 6.0 before it compiles anything; CI builds the floor with the oldest Xcode 16 on macos-14), Node ≥ 24,
+back-deployed to macOS 14, so `scripts/install.sh` refuses a Swift older than 6.0 before it compiles anything; CI builds the floor with the oldest Xcode 16 on macos-15), Node ≥ 24,
 pnpm 10: `npm install -g pnpm@10`. Node 25 and newer ship no corepack; where your Node still has it, `corepack enable`
 gives you the exact version `package.json`'s `packageManager` names. An `OPENAI_API_KEY` for the voice; a brain
 you are already signed in to. What running it costs is under [Costs](#costs).
@@ -587,7 +587,7 @@ checks the mirror). CI (`.github/workflows/check.yml`) runs five jobs: `typechec
 with the network fenced (`JARHEAD_TEST_NET=strict`) and the installer's dry run on macOS 15;
 `build:hands` + `swift build` + that probe + the wake gate, sweep and hotkey checks on macOS 15;
 a release build signed ad-hoc (`JARHEAD_BUILD_ONLY=1`, nothing installed) on macOS 15; the
-same Swift build on the floor, macOS 14 with the oldest Xcode 16; and the site's typecheck and build.
+same Swift build on the floor, macOS 15 with the oldest Xcode 16; and the site's typecheck and build.
 
 **Live checks.** `scripts/live-check.mts` runs the paid checks LC-1 to LC-10 against the real
 GPT-Live-1 server: a real engine over a temp state dir, fake hands on both helpers, a canned

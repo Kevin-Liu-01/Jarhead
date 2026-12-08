@@ -87,9 +87,11 @@ jobs:
 
   # The floor install.sh enforces: Swift 6.0 (the oldest Xcode 16) on macOS 14. The app's SwiftUI uses the
   # macOS 15 SDK (back-deployed to 14), so Xcode 15 never built it. The helper and the app must build here.
+  # GitHub no longer runs macos-14 (on 2026-12-08 it refused "macos-14-arm64-us-default"), so the floor
+  # builds on macos-15, whose image still carries Xcode 16.0.
   swift-floor:
-    name: swift build on the floor (macOS 14, the oldest Xcode 16)
-    runs-on: macos-14
+    name: swift build on the floor (macOS 15, the oldest Xcode 16)
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
