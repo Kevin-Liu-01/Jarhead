@@ -11,7 +11,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
  * there; engine brain-select.test.ts:565 pins it), and a click by coordinates aims at the latest screenshot. The hands
  * still find a control by its label before they click it. The h2 became "Label first. Click second. / Screenshots when
  * they help." and, since 2026-10-07, is one sentence: "It finds the label, clicks it / and checks a screenshot.", which
- * names the label before the click and gives the screenshot no fixed place in a task. The README's Hands sentence said
+ * names the label before the click and gives the screenshot no fixed place in a task. Since 2026-12-09 its second line
+ * reads "and may take a screenshot.": an acting tool checks itself by its `now:` line, and the brain takes a screenshot
+ * when that line surprises it (packages/brain/src/tools.ts OBSERVATION_CLAUSE). The README's Hands sentence said
  * "screenshot only to verify" for the same reason and is reworded to match. The page lights the h2 in three steps (label,
  * click, shot), each a cut of the deck's words (site/lib/cut.ts), so the cuts must put the h2 back together byte for byte.
  *

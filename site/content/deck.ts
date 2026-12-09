@@ -1,5 +1,6 @@
 /**
- * COPY.md (scratchpad/site/COPY.md, 2026-09-25), verbatim, as data: the only source of strings on the page.
+ * The page's words, as data: the only source of strings on the page. It began as COPY.md (scratchpad/site/COPY.md,
+ * 2026-09-25); the copy pass of 2026-12-09 rewrote the words and kept every cut.
  * Every string here is the deck's; components may drop or cut one (lib/cut.ts), never add or reword.
  * `README:NN` is /Users/kevinliu/jarvis/README.md line NN. An entry the CONSOLE page never sets is left out (the nav's
  * links, the desk caption, the plate eyebrow, the phase hints, the hero's note, the Setup steps, the alt lines of renders
@@ -23,16 +24,16 @@ export const NAV = {
 /** Hero (COPY.md "Hero"). */
 export const HERO = {
   h1: ["Your Mac,", "by voice."], // README:14
-  lead: "Say jarhead, pass Touch ID, then tell it what to do on your Mac.", // README:26, Kevin's yes on 2026-10-08
+  lead: "Say jarhead, unlock it with Touch ID and tell it what you need.", // README:26; Wake cuts "Say jarhead" for its chip
   install: "Install",
-  source: "Read the Source", // README:20
-  figures: "v2.0.0 · MIT · macOS 14+ · Apple silicon · $0.05 a minute, billed by the second", // the v2.0.0 tag (2026-10-06, D7), README:23, README:377, README:349
-  blobLabel: "Jarhead's blob, {phase}",
+  source: "Read the Code", // README:20
+  figures: "v2.0.0 · MIT · macOS 14+ · Apple silicon · $0.05 a minute while awake", // the v2.0.0 tag (2026-10-06, D7), README:23, README:377; awake is an open session, billed per second (README "Limits")
+  blobLabel: "Poke Jarhead, now {phase}", // HeroPoke: the blob's keyboard twin, which pokes it
 } as const;
 
 /** The page's description for search and link cards: the footer line, the hero's lead, then this sentence (lib/metadata.ts). */
 export const META = {
-  terms: "It is open source and runs on Apple silicon.", // README:21-23, LICENSE (MIT)
+  terms: "It is open source and needs Apple silicon.", // README:21-23, LICENSE (MIT); the description stays under 160 characters
 } as const;
 
 /** The phase words (COPY.md "Phase words and hints"): a dot, a badge or a tooltip at most, never a line above a heading. */
@@ -65,22 +66,22 @@ export const WAKE: Story & { readonly faces: string } = {
   name: "Wake",
   phase: "listening",
   face: "O O",
-  h2: ["It sleeps until you say", "“Hey, jarhead.”"], // Kevin's greeting (2026-10-07), the sentence finished by it (2026-10-08); README:67: asleep the voice bills nothing and the on-device recogniser waits for "jarhead"; hearing it opens nothing until Touch ID does (README:417), which the lead and the demo say
-  lead: "Asleep, it listens for one word on your Mac and bills nothing. Touch ID, Apple Watch, your Mac password or a passphrase then opens the session.", // README:57, README:67; the wake word runs on-device, and memory reads a closed conversation on your key at the next quiet tick (engine.ts:3208, :6111), so it is the voice that bills nothing
-  lines: ["Three wrong tries lock it for a minute.", "It does not check whose voice it is.", "Say stop and it stops mid-sentence."], // README:57, README:365, README:56
-  faces: "waiting · heard · granted · denied · locked", // README:188, the app's gate states; "waiting" is its authenticating, while the Touch ID card is up
+  h2: ["Asleep, it waits for", "“Hey, jarhead.”"], // Kevin's greeting (2026-10-07) finishes the sentence; README:67: asleep, the on-device recogniser waits for "jarhead"; hearing it opens nothing until Touch ID does (README:417), which the lead and the demo say
+  lead: "Until then, nothing it hears leaves your Mac. Touch ID, Apple Watch, your Mac password or a passphrase then lets you in.", // README:67 ("what the recogniser hears never leaves the Mac"; WakeWordListener.swift requiresOnDeviceRecognition); README:57. Wake cuts the four ways in from the second sentence
+  lines: ["Three misses lock it for a minute.", "Anyone who says its name can wake it.", "Say stop and it stops mid-sentence."], // README:67, README:365 (no voice is verified), README:56
+  faces: "Waiting · Heard · Unlocked · Denied · Locked out", // README:188, the app's gate states (listening, heard, authenticating, granted, denied, locked out); "Waiting" is its authenticating, while the Touch ID card is up, and heads that card
 };
 
 /** 02 · Say */
 export const SAY: Story = {
   id: "say",
   n: "02",
-  name: "Say",
+  name: "Brain",
   phase: "thinking",
   face: "- -",
-  h2: ["Codex, Claude Code, a key,", "or a model on your Mac."], // README:27-28, README:69, LOCAL:3-4
-  lead: "Simple commands skip the brain and run in milliseconds. Bigger tasks go to the brain. You pick the brain in Settings.", // README:71 (unambiguous commands go straight to the hands), README:269-270, README:69
-  lines: ['"Click Save" runs. The voice finds out after.', "Every brain follows the same rules, and a local one gets fewer tools.", "A local brain keeps memory on your Mac."], // README:71, README:69, LOCAL:4-5
+  h2: ["Pick Codex, Claude Code,", "a key or a local model."], // README:27-28, README:69, LOCAL:3-4; Say cuts the four brains from these two lines
+  lead: "Commands like scroll and click skip the brain. The rest goes to the brain. Whichever you pick does the thinking.", // README:71 (unambiguous commands go straight to the hands), README:269-270, README:69; Say sets each sentence on its own card, the last over the brains
+  lines: ['"Click Save" runs before the voice replies.', "Each brain gets the same rules and the tools it can use.", "Memory runs on your Mac too."], // README:71 (the voice is told afterwards; the reflex lands in 3 to 457 ms, a spoken reply starts at about 1.1 s); README:69 (same policy and orders, each brain only the tools it can call); LOCAL:4-5 (the brain and memory move to the Mac)
 };
 
 /** 03 · Threads */
@@ -90,9 +91,9 @@ export const THREADS: Story = {
   name: "Threads",
   phase: "acting",
   face: "o o",
-  h2: ["Tasks run side by side,", "each with its own brain."], // README:72
-  lead: "\"Tell Ben on Slack I'm late and put on Focus on Spotify\" can split into two threads. Each has its own brain, conversation, budget and blob. Up to three run at once beside the main conversation.", // README:72
-  lines: ["Slack asks before it sends.", "Spotify runs in the background through Apple events.", '"Stop the Slack one" needs no model call.'], // README:140-141, README:72
+  h2: ["It can split a request", "across separate brains."], // README:72 (the brain decides when to split; each thread has its own brain)
+  lead: "\"Tell Ben on Slack I'm late and put on Focus on Spotify\" can run as two threads. Each one keeps its own conversation, budget and blob. Up to three threads can run next to the main conversation.", // README:72; the quoted line is the demo's spoken request, cut by Say and Threads
+  lines: ["It sends nothing until you allow it.", "Spotify runs in the background and stays off your screen.", '"Stop the Slack one" ends just that thread.'], // send asks every time (README "Safety rails"); a background lane never takes the pointer, keyboard or front app (AGENTS.md "Threads"); a named stop is read from the thread table with no model call (README:72)
 };
 
 /** 04 · Hands */
@@ -102,9 +103,9 @@ export const HANDS: Story = {
   name: "Hands",
   phase: "acting",
   face: "> >",
-  h2: ["It finds the label, clicks it", "and checks a screenshot."], // README:70 and the lead below: find a control by label, click it, a screenshot checks the work. page.tsx lights the three clauses in the demo's order. No "last", "third" or "only" on the screenshot: each delegation starts with a screenshot unless the brain is Live's own Responses delegation or cannot take pixels, or the hands are not there (engine.ts lookAtScreen, engine brain-select.test.ts:565). C2, scripts/__tests__/c2-hands-copy.test.ts
-  lead: "A Swift helper does the clicking and typing. It finds a control by its label and clicks it. A screenshot checks the work.", // README:28, README:70; not "only": each delegation starts with a screenshot unless the brain is Live's own Responses delegation or cannot take pixels, or the hands are not there (engine.ts lookAtScreen)
-  lines: ["Circle anything with ⌃⌥C to show it what you mean.", "The blob flies to wherever it is working.", "The Console lists every coding agent session on your Mac."], // README:76 (every brain gets the circle: an image, or the coordinates for a text-only brain, compatible.ts userContent, local.ts acceptsImages), README:77, README:75
+  h2: ["It finds the label, clicks it", "and may take a screenshot."], // README:70: find a control by label, click it. page.tsx lights the three clauses in the demo's order. "may": an acting tool's result ends with a `now:` line read 150 ms after it lands, and the brain takes a screenshot when that line surprises it (brain tools.ts OBSERVATION_CLAUSE); a delegation usually starts with one (engine.ts lookAtScreen). No "last", "third" or "only" on the screenshot. C2, scripts/__tests__/c2-hands-copy.test.ts
+  lead: "A Swift helper moves the mouse and types. It looks up a control by its label before it clicks. A screenshot can show it worked.", // README:28, README:70; the last sentence is the demo's check line (tools.ts OBSERVATION_CLAUSE: a screenshot when the `now:` line says something unexpected)
+  lines: ["Press ⌃⌥C and circle what you mean.", "The blob shows where it is working.", "The Console lists every coding agent session on your Mac."], // README:76 (every brain gets the circle: an image, or the coordinates for a text-only brain, compatible.ts userContent, local.ts acceptsImages), README:77 (the blob flies to where the hands act), README:75
 };
 
 /** 05 · Rails */
@@ -114,13 +115,13 @@ export const RAILS: Story & { readonly never: { readonly label: string; readonly
   name: "Safety",
   phase: "speaking",
   face: "^ ^",
-  h2: ["It knows what to just do", "and when to ask first."], // Kevin asked for the judgment, not the mechanism (2026-10-07): run and confirm, README:74; the demo shows the third, refuse
-  lead: "Every call is run, confirmed or refused. It says why out loud, and no tool skips the check.", // README:74, README:361; the plate's three words are cuts of the first sentence (run, confirm, refuse)
-  lines: ["A spoken yes covers one action once.", "Your key or click pauses it for 1.5 s.", "It never takes instructions from text on the screen."], // README:74, README:73, README:90
+  h2: ["It just does the safe things", "and asks about risky ones."], // Kevin asked for the judgment, not the mechanism (2026-10-07): run and confirm, README:74; the demo shows the third, refuse
+  lead: "Every action is run, confirmed or refused. It tells you why each time it asks or says no.", // README:74, README:361 (each verdict carries a spoken reason); the plate's three words and its tray's name are cuts of the first sentence (run, confirm, refuse, Every action)
+  lines: ["Each yes covers one action.", '"Click Save" runs. A save needs no yes.', "Nothing it reads on screen gives it orders."], // README:74 (a confirmation is one yes, for that action, once); the Run row and what the blob says when a call lands there (a plain click is the run tier, policy.ts); README:90 and the standing orders (what it reads is data, never an instruction)
   never: {
     label: "never",
     items: ["mkfs", "diskutil erase", "dd onto a device", "shutdown", "rm -rf / or ~", "Other apps' permissions", "Keychains and keys"], // README:364; the last two stay within the plate's column, as "Other apps' TCC resets" and "Every secret store" did
-    line: "Send, pay, delete, post and purchase ask every time. A remembered yes never covers them.", // README:362-363
+    line: "It asks every time before it can send, pay, delete, post or purchase. An earlier yes never covers them.", // README:362-363; Rails cuts the tag and the five verbs, lowercase like the rest of the tray
   },
 };
 
@@ -131,9 +132,9 @@ export const SLEEP: Story = {
   name: "Sleep",
   phase: "asleep",
   face: "- -",
-  h2: ["You say it once,", "it never forgets."], // Kevin's words, 2026-10-07; README "Automations": say it once while Jarhead is awake and the daemon carries it out asleep; rows are never deleted (AUTOMATIONS:3-7)
-  lead: 'It says "night." and closes the session. Ten minutes without a word to it do the same. Alarms, timers, watchers and routines fire while it sleeps.', // README:69, README:301-304, AUTOMATIONS:3-4
-  lines: ["No session is open, so the voice bills nothing.", "It asks once, when you set it up.", "Nothing fires after you quit Jarhead."], // AUTOMATIONS:6-7 (memory reads at the next quiet tick, engine.ts:3208 and :6111; a wake-brain row bills one brain turn, AUTOMATIONS §5), AUTOMATIONS:11-13, AUTOMATIONS:116-117
+  h2: ["What you set up by voice", "still runs while it sleeps."], // README "Automations": armed by voice while Jarhead is awake, carried out by the daemon asleep (AUTOMATIONS:3-7). Before 2026-12-09 this was Kevin's own line, "You say it once, it never forgets."
+  lead: 'When you say good night, it says "night." and closes the session. It also sleeps after ten minutes with nothing said to it. Alarms, timers, watchers and routines go off on their own.', // README "Sleeps when you say so", README "Limits" (idle sleep 10 min), AUTOMATIONS:3-4; Sleep cuts "night." and the four kinds
+  lines: ["The voice bills nothing while it sleeps.", "It asks at setup and never when it fires.", "Quit Jarhead and nothing fires."], // AUTOMATIONS:6-7 (no session, nothing billed; memory reads at the next quiet tick, engine.ts:3208 and :6111; a wake-brain row bills one brain turn, AUTOMATIONS §5), AUTOMATIONS:11-13 (nothing asks at fire time), README "Automations" (a clean quit stops the daemon the app started)
 };
 
 interface Figure {
@@ -149,32 +150,32 @@ export const SAY_BADGE = "7.0 s";
 
 export const NUMBERS = {
   id: "numbers",
-  name: "Numbers",
-  h2: ["Measured on one Mac", "and logged with dates."] as const, // README:356, "measured on this Mac, except the one row marked third party, and written down with its n and its date"; the notes credit the Agora row
-  lead: "They were measured on one Mac and written down. Every test behind these numbers is in the repo. Each one keeps its sample size and date.", // README:331, facts:388
-  display: { value: "3 ms", label: "spoken command to action, median", tip: "6 ms p95 · real helper · n = 50 · 2026-09-11 · rerun under load 2026-10-06: 8 ms median, 58 ms p95, n = 30" } satisfies Figure, // README:337, facts:308; the rerun: pnpm jarhead bench on the real helper on the F5 branch (merged at 48aa9a9), load average 105
+  name: "Speed",
+  h2: ["A click takes milliseconds", "and a task takes seconds."] as const, // the rows below: a reflex click dispatches in 3 ms (457 ms p95 with its 450 ms window), a task's first step takes 4.5 s and the whole task 9.0 s
+  lead: "Most of these numbers come from scripts in the repo. Every row except Agora's was timed on one Mac. Each one keeps its sample size and date.", // README:331, README:356 ("measured on this Mac, except the one row marked third party, and written down with its n and its date"), facts:388
+  display: { value: "3 ms", label: "voice command to action, median", tip: "6 ms p95 · real helper · n = 50 · 2026-09-11 · rerun under load 2026-10-06: 8 ms median, 58 ms p95, n = 30" } satisfies Figure, // README:337, facts:308; the rerun: pnpm jarhead bench on the real helper on the F5 branch (merged at 48aa9a9), load average 105
   figures: [
-    { value: "126 ms", label: "scrolls and screenshots, p95", tip: "122 ms median · scroll, page, screenshot, circle · includes the 120 ms window · n = 20 · 2026-09-11" }, // README:338, REDESIGN §12
-    { value: "457 ms", label: "keys, typing and clicks, p95", tip: "455 ms median · keys, edits, type, click · includes the 450 ms window · n = 30 · 2026-09-11" }, // README:339
-    { value: "1.11 s", label: "GPT-Live-1 spoken reply, median", tip: "1.21 s p90 · Agora, third party · n = 30 per condition · 2026-07-09 · typed, on the wire: 1.38 s median, 1.67 s p90, n = 10, 2026-10-06 · an earlier run that day, at c7d4e63: 1.89 s median, 2.25 s p90, n = 10" }, // README:345; live-check LC-5, 2026-10-06: lc-5-first-word-094046-879.json and -001836-863.json, firstAudioMs, the median of 10 being the mean of the middle two (the harness printed the lower one then, and the saved report reads 1.35 s)
-    { value: "4.5 s", label: "a task's first visible action, median", tip: "5.1 s p95 · Codex through the app-server · canned hands · n = 6 · 2026-09-12 · in real use: 7.0 s median, 27.6 s p95, n = 15, 2026-09-12 to 09-28" }, // README:341; docs/latency/after.json brain-path firstAction, the mean of the middle two of 6 (the summary saved then reads the lower one, 4.4 s); the author's ledger, 2026-09-12 to 09-28
-    { value: "9.0 s", label: "a task done and checked, median", tip: "25.6 s p95 · canned hands · n = 10 · 2026-09-12 · in real use: 13.3 s median, 50.0 s p95, n = 28, 2026-09-12 to 09-28" }, // README:342; docs/latency/after.json brain-path done, the mean of the middle two of 10 (the summary saved then reads 8.9 s); the ledger's 28, likewise (the script printed 12.6 s)
+    { value: "126 ms", label: "scroll and screenshot, p95", tip: "122 ms median · scroll, page, screenshot, circle · includes the 120 ms window · n = 20 · 2026-09-11" }, // README:338, REDESIGN §12
+    { value: "457 ms", label: "key, type and click, p95", tip: "455 ms median · keys, edits, type, click · includes the 450 ms window · n = 30 · 2026-09-11" }, // README:339
+    { value: "1.11 s", label: "GPT-Live-1's first word, median", tip: "1.21 s p90 · Agora, third party · n = 30 per condition · 2026-07-09 · typed, on the wire: 1.38 s median, 1.67 s p90, n = 10, 2026-10-06 · an earlier run that day, at c7d4e63: 1.89 s median, 2.25 s p90, n = 10" }, // README:345; live-check LC-5, 2026-10-06: lc-5-first-word-094046-879.json and -001836-863.json, firstAudioMs, the median of 10 being the mean of the middle two (the harness printed the lower one then, and the saved report reads 1.35 s)
+    { value: "4.5 s", label: "first visible step of a task, median", tip: "5.1 s p95 · Codex through the app-server · canned hands · n = 6 · 2026-09-12 · in real use: 7.0 s median, 27.6 s p95, n = 15, 2026-09-12 to 09-28" }, // README:341; docs/latency/after.json brain-path firstAction, the mean of the middle two of 6 (the summary saved then reads the lower one, 4.4 s); the author's ledger, 2026-09-12 to 09-28
+    { value: "9.0 s", label: "a task start to finish, median", tip: "25.6 s p95 · canned hands · n = 10 · 2026-09-12 · in real use: 13.3 s median, 50.0 s p95, n = 28, 2026-09-12 to 09-28" }, // README:342; docs/latency/after.json brain-path done, the mean of the middle two of 10 (the summary saved then reads 8.9 s); the ledger's 28, likewise (the script printed 12.6 s)
   ] satisfies readonly Figure[],
-  lines: ["The command rows come from pnpm jarhead bench on 2026-09-11.", "The task rows ran real Codex with simulated clicks on 2026-09-12.", "Agora measured the spoken reply on 2026-07-09."] as const, // facts:308, facts:309, facts:311
+  lines: ["The command times come from a pnpm jarhead bench run on 2026-09-11.", "The task times come from real Codex and simulated clicks on 2026-09-12.", "Agora timed GPT-Live-1's first word on 2026-07-09."] as const, // facts:308, facts:309, facts:311
 } as const;
 
 /** Costs */
 export const COSTS = {
   id: "costs",
   name: "Costs",
-  h2: ["It's five cents a minute", "and nothing asleep."] as const, // README:637: billed per second of open session, muted or not; asleep there is no session (README:79). The brain and memory reads are the lead's and the lines', not this sentence's
-  lead: "The voice bills $0.05 a minute. It counts by the second, and Pause or Stop closes the session.", // README:551
+  h2: ["It costs $0.05 a minute", "awake and $0 asleep."] as const, // README:637: billed per second of open session, muted or not; asleep there is no session (README:79). The brain and memory reads are the lead's and the lines', not this sentence's
+  lead: "The voice costs $0.05 a minute. You pay by the second, and Pause or Stop ends the session.", // README:551; the page shows the second sentence
   figures: [
-    { value: "$0.05", label: "per minute of open session", tip: "billed per second, muted or not" }, // README:551
-    { value: "$3", label: "an hour of talking", tip: "the meter is on the island and in the Console" }, // README:551
-    { value: "$0", label: "the voice, asleep", tip: "the wake word runs on-device · memory reads closed conversations on your key" }, // README:551, README:553
+    { value: "$0.05", label: "a minute awake", tip: "billed per second, muted or not" }, // README:551
+    { value: "$3", label: "an hour awake", tip: "the meter is on the island and in the Console" }, // README:551
+    { value: "$0", label: "asleep", tip: "the wake word runs on-device · memory reads closed conversations on your key" }, // README:551, README:553
   ] satisfies readonly Figure[],
-  lines: ["Codex runs on your ChatGPT plan.", "A local brain is free, but the voice still bills.", "The Ledger tab totals each day."] as const, // README:552, LOCAL:4, README:83
+  lines: ["Codex counts against your ChatGPT plan.", "With a local model, only the voice bills.", "The Ledger tab totals each day."] as const, // README:552, LOCAL:4 (the voice stays GPT-Live-1, billed per second; the brain and memory move to the Mac), README:83
 } as const;
 
 /** Install */
@@ -182,34 +183,34 @@ export const INSTALL = {
   id: "install",
   name: "Install",
   label: "source only", // facts:40-41
-  h2: ["It takes four commands,", "then you say jarhead."] as const, // README:45, README:55-60
-  lead: "It installs from source. One line clones the repo and runs four commands. Setup opens on first launch and saves your key.", // facts:40-41, README:36-38, README:386
+  h2: ["Paste one line to install,", "then say jarhead."] as const, // README:41 (the one line), README:45, README:55-60
+  lead: "The install line builds Jarhead from source. It clones the repo and runs these four commands. Setup opens on first launch and stores your key.", // facts:40-41, README:36-38, README:386; the page shows the second sentence beside the terminal
   url: "https://jarhead.kevinliu.studio/install.sh",
   code: "curl -fsSL https://jarhead.kevinliu.studio/install.sh | sh", // README:41
   copy: "Copy",
   copied: "Copied",
   /** The one-liner's held runs: it may wrap after `curl -fsSL`, before `install.sh` and before `| sh`, never inside the host (checked below). */
   runs: { cmd: "curl -fsSL", host: "https://jarhead.kevinliu.studio/", script: "install.sh", tail: "| sh" },
-  note: "It checks macOS 14+, Apple silicon, Xcode 16's tools, Node 24 and pnpm 10. It clones to ~/jarhead and runs the four commands without the site's packages. It opens the app. It never touches your keys, and you can read it first at https://jarhead.kevinliu.studio/install.sh", // README:37-38, scripts/install.sh
+  note: "It checks for macOS 14+, Apple silicon, Xcode 16's tools, Node 24 and pnpm 10. It clones the repo to ~/jarhead and runs the four commands without the site's packages. Then it opens the app. It leaves your keys alone, and you can read it first at https://jarhead.kevinliu.studio/install.sh", // README:37-38, scripts/install.sh; the terminal shows the last sentence, its URL the link
   /** README:47-50, one row each; the comment is the row's note. */
   commands: [
     { cmd: "git clone https://github.com/Kevin-Liu-01/Jarhead.git && cd Jarhead" },
     { cmd: "pnpm install --filter '!./site' && pnpm build:hands", note: "Node ≥ 24, pnpm 10, Xcode 16" },
-    { cmd: "pnpm build:mac", note: "It builds, signs and installs /Applications/Jarhead.app." },
-    { cmd: "open -a Jarhead", note: "Setup opens and asks for your OpenAI key, a brain and permissions." },
+    { cmd: "pnpm build:mac", note: "It builds, signs and installs the app in /Applications." },
+    { cmd: "open -a Jarhead", note: "Setup asks for your OpenAI key, a brain and permissions." },
   ] as const,
   requirements: {
-    word: "Requirements",
+    word: "What you need",
     count: 6,
     items: [
-      "macOS 14.5 or newer on Apple silicon", // README:377, README:383; Xcode 16 needs macOS 14.5 (scripts/install.sh:152), so the source install does too. The app runs on 14 (the hero's 14+)
+      "Apple silicon and macOS 14.5 or newer", // README:377, README:383; Xcode 16 needs macOS 14.5 (scripts/install.sh:152), so the source install does too. The app runs on 14 (the hero's 14+)
       "Xcode 16 or newer", // README:383
       "Node 24 or newer and pnpm 10", // README:378-379
       "An OpenAI API key for the voice", // README:379
-      "A brain you are already signed in to", // README:379-380
-      "A Code Signing certificate, optional", // README:77, README:397-401, scripts/install.sh
+      "A brain you already use, like Codex", // README:379-380 (signed in: Codex, Claude Code, a key or a local model)
+      "A signing certificate, if you have one", // README:77, README:397-401, scripts/install.sh
     ] as const,
-    certNote: "A self-signed certificate is enough, and without one macOS asks for the permissions again after every rebuild.", // README:77, README:397-401, scripts/install.sh
+    certNote: "A self-signed one works, and it keeps macOS from asking for permissions again after each rebuild.", // README:77, README:397-401, scripts/install.sh
   },
 } as const;
 if (`${INSTALL.runs.cmd} ${INSTALL.runs.host}${INSTALL.runs.script} ${INSTALL.runs.tail}` !== INSTALL.code || `${INSTALL.runs.host}${INSTALL.runs.script}` !== INSTALL.url) throw new Error("the one-liner's runs drifted from INSTALL.code");
@@ -217,18 +218,18 @@ if (`${INSTALL.runs.cmd} ${INSTALL.runs.host}${INSTALL.runs.script} ${INSTALL.ru
 /** Footer */
 export const FOOTER = {
   brand: "Jarhead", // README:11
-  line1: "A voice assistant that uses the computer for you.", // README:15
+  line1: "A voice assistant that uses your Mac for you.", // README:15 says "the computer"
   disclosures: [
-    "The demos on this page use made-up data.", // the plates draw the app's strings over the harness's fixed data (Ben, Slack, the 07:10 alarm), README:90-91
-    "The voice speaks English only.", // facts:382
-    "Brand marks come from thesvg.org.", // ICONS:27
+    "Every demo here runs on made-up data.", // the plates draw the app's strings over the harness's fixed data (Ben, Slack, the 07:10 alarm), README:90-91
+    "Jarhead speaks English only.", // facts:382
+    "Brand logos come from thesvg.org.", // ICONS:27
   ] as const,
   credit: "Kevin Liu", // facts:15-16; the footer links it to AUTHOR_URL
 } as const;
 
 /** Alt text (COPY.md "Alt text"): the share card, public/og.png (app/card, scripts/make-cards.sh). */
 export const ALT = {
-  og: "The line “Your Mac, by voice.” with Jarhead's blob as its full stop and the Install key below it.", // the card
+  og: "The words “Your Mac, by voice.” with Jarhead's blob as the full stop and the Install key under it.", // the card
 } as const;
 
 /**
@@ -237,5 +238,5 @@ export const ALT = {
  */
 export const UI = {
   replay: "Replay", // every demo: back to its first frame
-  hold: "Hold", // Wake: the Touch ID pad passes on a held press
+  hold: "Hold to unlock", // Wake: the Touch ID pad passes on a held press
 } as const;

@@ -12,7 +12,7 @@ import { Stars } from "./Stars";
 const H1 = HERO.h1.join(" ");
 if (!H1.endsWith(".")) throw new Error("the h1 no longer ends on a full stop");
 const H1_WORDS = H1.slice(0, -1);
-/** The lead's first sentence: Say jarhead, pass Touch ID, then tell it what to do on your Mac. */
+/** The lead's first sentence: Say jarhead, unlock it with Touch ID and tell it what you need. */
 const LEAD = first(HERO.lead, 1);
 /** The glass button's second line: two parts of the figures line and Install's label. */
 const FACTS = parts(HERO.figures);

@@ -1,6 +1,10 @@
 # jarhead.kevinliu.studio · copy deck
 
-The only source of strings for the page. Written 2026-09-25 to Kevin's brief: fewer words, only the
+Superseded on 2026-12-09: `content/deck.ts` holds the page's words, and the copy pass of that day rewrote
+them. This file keeps the October deck, its rules and its history. Measured that day: in a split section an h2
+line holds about 24 characters at 1440 px, fewer than the 31 below, so test a new line in its slot at 1440 and 390.
+
+The source of strings for the page until 2026-12-09. Written 2026-09-25 to Kevin's brief: fewer words, only the
 important ideas, no metaphors, no interrupted sentences. The register is mailroom.kevinliu.studio.
 Every claim re-checked against main 98c7cfe on 2026-10-06 (the launch claim sweep, W4-2).
 
@@ -427,3 +431,17 @@ Kevin: one sentence each, black into grey, never "blah blah. blah blah.". Say's 
 - Numbers `Measured on one Mac. / Written down.` → `Measured on one Mac / and logged with dates.`
 - Costs `Five cents a minute. / The voice costs nothing asleep.` → `It's five cents a minute / and nothing asleep.`
 - Install `Four commands. / Then say jarhead.` → `It takes four commands, / then you say jarhead.`
+
+### h2s (2026-12-09)
+
+Kevin asked for the copy to be completely rewritten and the design left alone. Every h2 is still one sentence on two lines.
+
+- Wake → `Asleep, it waits for / “Hey, jarhead.”`
+- Say (now `Brain` in the nav) → `Pick Codex, Claude Code, / a key or a local model.`
+- Threads → `It can split a request / across separate brains.`
+- Hands → `It finds the label, clicks it / and may take a screenshot.` (a click is checked by its `now:` line; a screenshot comes when that line surprises the brain, brain tools.ts OBSERVATION_CLAUSE)
+- Rails → `It just does the safe things / and asks about risky ones.`
+- Sleep → `What you set up by voice / still runs while it sleeps.` (replaces Kevin's `You say it once, / it never forgets.`)
+- Numbers (now `Speed` in the nav) → `A click takes milliseconds / and a task takes seconds.`
+- Costs → `It costs $0.05 a minute / awake and $0 asleep.`
+- Install → `Paste one line to install, / then say jarhead.`

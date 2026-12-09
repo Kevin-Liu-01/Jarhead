@@ -71,7 +71,7 @@ None of them explains the section. None is something a visitor would remember. A
 | # | Section | Accent | The picture shows |
 |---|---------|--------|-------------------|
 | 01 | Wake | listening | The notch with the island tucked to its lip wearing `O O`, a sound wave entering from the left, the Touch ID ring (a fingerprint glyph in a ring) lit; along the foot the five gate states as small orbs: gate · heard · granted · denied · locked (denied and locked in `--jh-error`). |
-| 02 | Say | thinking | A spoken line forking: the short lane straight to a hand glyph (`3 ms`, `"Click Save"`), the long lane into four brain tiles with their marks: Codex, Claude Code, a key, a Mac (local). |
+| 02 | Say | thinking | A spoken line forking: the short lane straight to a hand glyph (`3 ms`, `"Click Save"`), the long lane into four brain tiles with their marks: Codex, Claude Code, a key, a local model. |
 | 03 | Threads | acting | Three lanes, each with its own small orb and brain mark: Slack · screen, Spotify · background, Notes · background; the Slack lane paused at an `asks` badge with `Allow` / `Deny` tiles; the others running to a check. |
 | 04 | Hands | acting | A window with controls; `Save` found by its label (1), the pointer travelling to it (2), a small screenshot tile with a check (3); the circle ring (⌃⌥C) around one control. |
 | 05 | Rails | speaking | The policy table: three rows run / confirm / refuse with checkCircle, handRaised, xOctagon, columns of tool-family glyphs; below, the NEVER column as seven red dots with its items in mono. |

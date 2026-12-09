@@ -15,10 +15,10 @@ const THEN = INSTALL.h2[1];
 if (!THEN.endsWith(".")) throw new Error("Install's h2 no longer ends on a full stop");
 
 /**
- * The lead's second sentence alone: the hero's Install already says `source only`, and the third (`saves your key`)
- * would sit beside the terminal's `It never touches your keys`.
+ * The lead's second sentence alone: the hero's Install already says `source only`, and the third (`stores your key`)
+ * would sit beside the terminal's `It leaves your keys alone`.
  */
-const LEAD = nth(INSTALL.lead, 1); // One line clones the repo and runs four commands.
+const LEAD = nth(INSTALL.lead, 1); // It clones the repo and runs these four commands.
 /** The note's last two sentences; the URL closes it and renders as the link. */
 const NOTE = from(INSTALL.note, 3);
 const NOTE_HEAD = upTo(NOTE, INSTALL.url);
@@ -29,7 +29,7 @@ const QUIET: (typeof INSTALL.commands)[number]["cmd"] = "pnpm install --filter '
 /**
  * The rail's last turn, drawn as a stroke so it keeps the wire's 1.5 weight at any density (a CSS border floors to whole
  * pixels): from the wire (x 1, the rail) down through a 12 bend onto the note's first line (y 13) and into a 5 open chevron
- * whose tip stops 4 short of `Setup opens`. The note's ::before carries the straight run above it.
+ * whose tip stops 4 short of `Setup asks`. The note's ::before carries the straight run above it.
  */
 const ARROW = "M1 0V1A12 12 0 0 0 13 13H19M14 8L19 13L14 18";
 

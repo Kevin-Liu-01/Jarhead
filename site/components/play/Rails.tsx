@@ -28,7 +28,7 @@ const CLICK_SAVE = quoted(SAY.lines[0], "Click Save");
 /** Every call the tray holds: the reflex's spoken line, the five verbs that always ask, three of the seven that never run. */
 const CALLS: readonly Call[] = [
   { id: "save", text: CLICK_SAVE, verdict: "run", icon: "cursorClick", kind: "spoken" },
-  { id: "send", text: part(NEVER_LINE, "Send"), verdict: "confirm", icon: "paperPlaneTilt", kind: "verb" },
+  { id: "send", text: part(NEVER_LINE, "send"), verdict: "confirm", icon: "paperPlaneTilt", kind: "verb" },
   { id: "pay", text: part(NEVER_LINE, "pay"), verdict: "confirm", icon: "creditCard", kind: "verb" },
   { id: "delete", text: part(NEVER_LINE, "delete"), verdict: "confirm", icon: "trash", kind: "verb" },
   { id: "post", text: part(NEVER_LINE, "post"), verdict: "confirm", icon: "megaphoneSimple", kind: "verb" },
@@ -40,7 +40,7 @@ const CALLS: readonly Call[] = [
 const BY_TEXT = new Map(CALLS.map((c) => [c.text, c]));
 
 /** "Click Save" runs. (the Run row's sentence, its call the slot) */
-const RUNS = nth(SAY.lines[0], 0);
+const RUNS = nth(RAILS.lines[1], 0);
 const RUNS_TAIL = RUNS.slice(`"${CLICK_SAVE}"`.length);
 if (!RUNS.startsWith(`"${CLICK_SAVE}"`)) throw new Error("Rails: the Run sentence no longer starts with the call");
 
@@ -51,11 +51,11 @@ if (!RUNS.startsWith(`"${CLICK_SAVE}"`)) throw new Error("Rails: the Run sentenc
  * and the blob frowns.
  */
 const ROWS: ReadonlyArray<{ readonly id: Verdict; readonly word: string; readonly icon: IconName; readonly tag?: string; readonly why?: string; readonly said?: string }> = [
-  { id: "run", word: part(RAILS.lead, "run"), icon: "playCircle", said: nth(SAY.lines[0], 1) },
-  { id: "confirm", word: part(RAILS.lead, "confirm"), icon: "handPalm", tag: part(NEVER_LINE, "ask every time"), why: nth(NEVER_LINE, 1), said: RAILS.lines[0] },
+  { id: "run", word: part(RAILS.lead, "run"), icon: "playCircle", said: nth(RAILS.lines[1], 1) },
+  { id: "confirm", word: part(RAILS.lead, "confirm"), icon: "handPalm", tag: part(NEVER_LINE, "asks every time"), why: nth(NEVER_LINE, 1), said: RAILS.lines[0] },
   { id: "refuse", word: part(RAILS.lead, "refuse"), icon: "prohibit", tag: RAILS.never.label },
 ];
-const EVERY_CALL = part(RAILS.lead, "Every call");
+const EVERY_CALL = part(RAILS.lead, "Every action");
 /** The call the demo sorts by itself when the plate first comes into view, and the still it rests on. */
 const FIRST = "send";
 
@@ -81,7 +81,7 @@ function Chip({ call, onClick, calm, placed }: { readonly call: Call; readonly o
  */
 export function Rails(): ReactElement {
   const [placed, setPlaced] = useState<Record<string, boolean>>({ [FIRST]: true });
-  const [last, setLast] = useState<Call | null>(BY_TEXT.get(part(NEVER_LINE, "Send")) ?? null);
+  const [last, setLast] = useState<Call | null>(BY_TEXT.get(part(NEVER_LINE, "send")) ?? null);
   const [play, setPlay] = useState(0);
   const [wires, setWires] = useState<WireSet | null>(null);
   const calm = useCalm();

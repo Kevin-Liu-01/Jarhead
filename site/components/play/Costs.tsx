@@ -7,10 +7,10 @@ import { row } from "@/lib/cut";
 import { claim } from "@/lib/live";
 import { Plate } from "./Plate";
 
-const RATE = row(COSTS.figures, 0); // $0.05 per minute of open session
-const HOUR = row(COSTS.figures, 1); // $3 an hour of talking
-const ZERO = row(COSTS.figures, 2); // $0 the voice, asleep
-/** The section's h2 (Section renders it as `${id}-h`) names the Listening and Asleep group; its first line, "It's five cents a minute", names the slider. */
+const RATE = row(COSTS.figures, 0); // $0.05 a minute awake
+const HOUR = row(COSTS.figures, 1); // $3 an hour awake
+const ZERO = row(COSTS.figures, 2); // $0 asleep
+/** The section's h2 (Section renders it as `${id}-h`) names the Listening and Asleep group; its first line, "It costs $0.05 a minute", names the slider. */
 const HEAD = `${COSTS.id}-h`;
 const HEAD_1 = `${HEAD}-1`;
 const PER_MIN = Number(RATE.value.slice(1));
