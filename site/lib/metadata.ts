@@ -16,6 +16,10 @@ import { first } from "@/lib/cut";
 export const SITE_URL = "https://jarhead.kevinliu.studio";
 export const SITE_NAME = FOOTER.brand;
 
+/** Kevin's portfolio: the footer credit links here, and the JSON-LD author is the Person every Kevin Liu site shares. */
+export const AUTHOR_URL = "https://www.kevinliu.studio";
+const AUTHOR_ID = `${AUTHOR_URL}/#kevin`;
+
 /** The footer line, the hero's lead, then the platform and licence sentence. 159 characters today. */
 export const DESCRIPTION = `${FOOTER.line1} ${first(HERO.lead, 1)} ${META.terms}`;
 
@@ -65,7 +69,14 @@ export const metadata: Metadata = {
 export const STRUCTURED_DATA = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, url: `${SITE_URL}/` },
+    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, url: `${SITE_URL}/`, author: { "@id": AUTHOR_ID }, creator: { "@id": AUTHOR_ID } },
+    {
+      "@type": "Person",
+      "@id": AUTHOR_ID,
+      name: "Kevin Liu",
+      url: AUTHOR_URL,
+      sameAs: ["https://github.com/Kevin-Liu-01", "https://x.com/kevskgs", "https://www.linkedin.com/in/kevin-liu-princeton"],
+    },
     { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: `${SITE_URL}/`, logo: `${SITE_URL}/icon-512.png` },
   ],
 } as const;

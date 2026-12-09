@@ -3,6 +3,7 @@ import { JarheadMark } from "@/components/kit/Mark";
 import { MitMark } from "@/components/kit/MitMark";
 import { FOOTER, HERO } from "@/content/deck";
 import { parts } from "@/lib/cut";
+import { AUTHOR_URL } from "@/lib/metadata";
 
 /**
  * The figures line's first two parts, the release and the licence (the hero, Costs and Hands carry the rest; the first is
@@ -10,8 +11,6 @@ import { parts } from "@/lib/cut";
  */
 const FIGURES = parts(HERO.figures).slice(0, 2);
 
-/** The disclosures (the demos' data, the voice's one language, the marks' source), then the credit; the licence is on the figures line. */
-const NOTES = [...FOOTER.disclosures, FOOTER.credit];
 
 /**
  * The foot, centred and calm: the orb mark at 56 and the name, the line that says what it is, the first two figures in
@@ -35,9 +34,13 @@ export function Footer(): ReactElement {
           ))}
         </p>
         <ul className="foot-notes" role="list">
-          {NOTES.map((n) => (
+          {/* the disclosures (the demos' data, the voice's one language, the marks' source), then the credit as a link; the licence is on the figures line */}
+          {FOOTER.disclosures.map((n) => (
             <li key={n}>{n}</li>
           ))}
+          <li>
+            <a href={AUTHOR_URL}>{FOOTER.credit}</a>
+          </li>
         </ul>
       </div>
     </footer>

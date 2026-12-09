@@ -265,7 +265,7 @@ Never on this page: "download", ".dmg", "cask", "Delete", "Empty Trash", a relea
 - disclosure 3: `The alarm's "Wake up, Kevin" is the harness's fixed data.` (facts:392, README:298)
 - disclosure 4: `The voice speaks English only.` (facts:382)
 - disclosure 5: `Brand marks from thesvg.org.` (ICONS:27)
-- credit: `Built by Kevin Liu.` (facts:15-16)
+- credit: `Kevin Liu` (facts:15-16), a link to www.kevinliu.studio
 - licence: `MIT.` (README:569)
 
 ---

@@ -283,6 +283,7 @@ html[data-rise] .sec:not([data-seen]) .rise { opacity: 0; transform: translateY(
 .foot-mono { margin-top: 22px; font: 400 13px/1.6 var(--font-mono); color: var(--jh-fg-3-word); font-variant-numeric: tabular-nums; }
 .foot-mono > span { white-space: nowrap; }
 .foot-notes { margin-top: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; max-width: 980px; font-size: 13px; line-height: 1.6; color: var(--jh-fg-3-word); text-wrap: balance; }
+.foot-notes a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- a short desk: the section closes up under the docked top ---------- */
 @media (min-width: 1001px) and (max-height: 820px) {

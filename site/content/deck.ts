@@ -223,7 +223,7 @@ export const FOOTER = {
     "The voice speaks English only.", // facts:382
     "Brand marks come from thesvg.org.", // ICONS:27
   ] as const,
-  credit: "Built by Kevin Liu.", // facts:15-16
+  credit: "Kevin Liu", // facts:15-16; the footer links it to AUTHOR_URL
 } as const;
 
 /** Alt text (COPY.md "Alt text"): the share card, public/og.png (app/card, scripts/make-cards.sh). */
