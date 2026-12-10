@@ -1,6 +1,6 @@
 import Github from "@thesvg/react/github";
 import type { ReactElement } from "react";
-import { HERO, INSTALL, REPO_URL } from "@/content/deck";
+import { HERO, REPO_URL } from "@/content/deck";
 import { first, parts, row } from "@/lib/cut";
 import { MitMark } from "@/components/kit/MitMark";
 import { Field } from "./Field";
@@ -14,9 +14,9 @@ if (!H1.endsWith(".")) throw new Error("the h1 no longer ends on a full stop");
 const H1_WORDS = H1.slice(0, -1);
 /** The lead's first sentence: Say jarhead, unlock it with Touch ID and tell it what you need. */
 const LEAD = first(HERO.lead, 1);
-/** The glass button's second line: two parts of the figures line and Install's label. */
+/** The glass button's second line: two parts of the figures line, macOS 14+ and Apple silicon. */
 const FACTS = parts(HERO.figures);
-const REQUIREMENTS = [row(FACTS, 2), row(FACTS, 3), INSTALL.label].join(" · ");
+const REQUIREMENTS = [row(FACTS, 2), row(FACTS, 3)].join(" · ");
 /** Under the calls, the two facts a visitor asks in ten seconds: open source (the licence), and what it costs. */
 const LICENCE = row(FACTS, 1);
 const PRICE = row(FACTS, 4);

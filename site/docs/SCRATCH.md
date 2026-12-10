@@ -46,8 +46,8 @@ Kevin's "dock" means the notch home: the Mac menu bar with the notch, the island
   that fits the section in view, and the states read clearly (listening, thinking, acting, speaking, asleep, alarm).
 - **The hero.** "Your Mac, by voice." on one line. One short lead at most. The install button: large, Apple glass
   (frosted fill, hairline, inner top highlight, the one glass surface on the page), the Apple mark, two lines
-  (`Install` and `macOS 14+ · Apple silicon · source only`). Beside it `Read the source` with the GitHub mark and the
-  live star count (`lib/stars.ts`, `components/console/Stars.tsx`).
+  (`Install` and `macOS 14+ · Apple silicon`; Kevin, 2026-12-09: "remove source only from install button"). Beside it
+  `Read the source` with the GitHub mark and the live star count (`lib/stars.ts`, `components/console/Stars.tsx`).
 - **Install is easy.** The one-liner `curl -fsSL https://jarhead.kevinliu.studio/install.sh | sh` with a Copy button
   that works, the four commands, the requirements. `/install.sh` is served already (`next.config.ts`); keep it.
 - **Every section is understandable** on its own: one question answered, words and one picture side by side with good

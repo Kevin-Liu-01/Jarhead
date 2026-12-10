@@ -33,8 +33,9 @@ Everything Kevin said in SCRATCH.md's list still holds unless this brief overrid
 - **The Mac top edge stays sticky and always visible** (Kevin asked for it): the menu bar, the notch and the island
   with the blob. Make it lighter and more elegant to fit the restraint; it may compact on scroll but never disappears
   and the island keeps its states.
-- **Install stays easy:** the glass Install button with the Apple mark and `macOS 14+ · Apple silicon · source only`,
-  Read the source with the live star count, the one-liner with a working Copy, the four commands, the requirements.
+- **Install stays easy:** the glass Install button with the Apple mark and `macOS 14+ · Apple silicon` (Kevin,
+  2026-12-09: "remove source only from install button"), Read the source with the live star count, the one-liner with a
+  working Copy, the four commands, the requirements.
 
 ## Much more interactive: show the features by letting the visitor play them
 

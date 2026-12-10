@@ -17,9 +17,9 @@ installClock();
 /** The h1 on one line, its full stop held apart for the blob (as components/site/Hero.tsx sets it). */
 const H1 = HERO.h1.join(" ");
 const H1_WORDS = H1.slice(0, -1);
-/** The glass Install's second line, as the hero sets it: two parts of the figures line and Install's label. */
+/** The glass Install's second line, as the hero sets it: two parts of the figures line, macOS 14+ and Apple silicon. */
 const FACTS = parts(HERO.figures);
-const REQUIREMENTS = [row(FACTS, 2), row(FACTS, 3), INSTALL.label].join(" · ");
+const REQUIREMENTS = [row(FACTS, 2), row(FACTS, 3)].join(" · ");
 /** The site's host, cut from the one-liner's: jarhead.kevinliu.studio. */
 const HOST = upTo(after(INSTALL.runs.host, "://"), "/");
 /** As the hero's blob (components/site/HeroCharacter.tsx): the key lit again within this long goes straight to the lit gaze. */

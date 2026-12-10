@@ -182,7 +182,6 @@ export const COSTS = {
 export const INSTALL = {
   id: "install",
   name: "Install",
-  label: "source only", // facts:40-41
   h2: ["Paste one line to install,", "then say jarhead."] as const, // README:41 (the one line), README:45, README:55-60
   lead: "The install line builds Jarhead from source. It clones the repo and runs these four commands. Setup opens on first launch and stores your key.", // facts:40-41, README:36-38, README:386; the page shows the second sentence beside the terminal
   url: "https://jarhead.kevinliu.studio/install.sh",
