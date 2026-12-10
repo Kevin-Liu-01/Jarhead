@@ -344,7 +344,9 @@ the app's.
   the GIF), so each reads as a plate on GitHub's white and on its dark.
 - **The Apple mark**: the key wears it, as the hero's does. `mark: false` in a frame (or `Q="&mark=0"`) takes it off the
   card if a picture should travel without it.
-- **To regenerate**: start the dev server (`pnpm -C site dev`), then from the repo root run `site/scripts/make-cards.sh`
+- **To regenerate**: start the dev server (`pnpm -C site dev`: Turbopack, as production builds, draws the glass key
+  frosted, and so does `next dev --webpack`, though webpack keeps the colour tokens' `rgba()` where Turbopack rounds them
+  to hex, so a few pixels can differ between the two), then from the repo root run `site/scripts/make-cards.sh`
   (its two arguments are the base URL and the media folder, by default `http://localhost:3939` and `docs/media`). It
   writes `site/public/og.png` and, in the media folder, `banner-light.png`, `banner-dark.png`, `hero.gif`,
   `hero-dark.gif` and `social-preview.png`. `ONLY="og-light"` takes those stills alone (`og-dark` only when named), `GIF=0`

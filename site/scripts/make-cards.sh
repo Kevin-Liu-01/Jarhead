@@ -2,8 +2,12 @@
 # make-cards.sh · the share pictures, captured from the dev-only /card route (app/card: frames in app/card/frames.ts) with
 # the page's own blob engine, glass Install, dither and fonts, in a headless agent-browser session (never --headed).
 #
-#   pnpm -C site dev                                   # or ./node_modules/.bin/next dev --webpack --port 3939
+#   pnpm -C site dev                                   # Turbopack, as production builds; next dev --webpack works too
 #   site/scripts/make-cards.sh [base] [media]          # base http://localhost:3939, media <repo>/docs/media
+#
+# Both servers draw the glass key frosted (styles/site.css .glass-cap). Webpack keeps the colour tokens as rgba() where
+# Turbopack writes them as hex with a rounded alpha, so pictures from the two can differ by a few pixels (the light GIF
+# by 48 px in two frames, the dark one by none).
 #
 # Writes site/public/og.png (the Open Graph card, 1200 x 630; when it changes, bump OG_VERSION in lib/metadata.ts, since
 # feeds cache the picture by its URL) and, in <media>, social-preview.png (1280 x 640, for the
