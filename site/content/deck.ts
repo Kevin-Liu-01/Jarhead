@@ -217,7 +217,7 @@ if (`${INSTALL.runs.cmd} ${INSTALL.runs.host}${INSTALL.runs.script} ${INSTALL.ru
 /** Footer */
 export const FOOTER = {
   brand: "Jarhead", // README:11
-  line1: "A voice assistant that uses your Mac for you.", // README:15 says "the computer"
+  line1: "A voice assistant that uses your Mac for you.", // README:15
   disclosures: [
     "Every demo here runs on made-up data.", // the plates draw the app's strings over the harness's fixed data (Ben, Slack, the 07:10 alarm), README:90-91
     "Jarhead speaks English only.", // facts:382

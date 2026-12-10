@@ -12,7 +12,7 @@
 
 <p align="center">
   <b>Your Mac, by voice.</b><br>
-  A voice assistant that uses the computer for you.<br>
+  A voice assistant that uses your Mac for you.<br>
   <a href="https://jarhead.kevinliu.studio">jarhead.kevinliu.studio</a>
 </p>
 
