@@ -1569,7 +1569,7 @@ one dialog at a time (two at once and the second is dismissed with the first),
 then the Settings-only ones, then a re-read. Every grant keys on the app bundle
 `/Applications/Jarhead.app` (signed with a self-signed Code Signing identity from
 the keychain; an ad-hoc signature is cdhash-bound and resets the grants on every
-build; §6b, AGENTS.md). The daemon (`node`/`tsx`) and `jarhead-hands` are its
+build; §6b, docs/LEARNINGS.md). The daemon (`node`/`tsx`) and `jarhead-hands` are its
 children, so their prompts and their grants are the app's. Two more facts that
 bit once each: the bundle carries the hardened runtime, so a protected resource
 also needs its entitlement (`apps/mac/Resources/entitlements.plist`), and every
@@ -2599,7 +2599,7 @@ brain's or a screen thread's. Since 2026-10-05 (W1-5, THc-27) `FOCUS_TOOLS` hold
 `browser_navigate` too, since it sets the front tab's URL, and the refusal names what the
 lane may use: Apple events, `browser_read`, `browser_find` or `browser_tabs` to read the
 browser, `web_fetch` or `web_search` to load a page, the file tools or `run_shell`
-(`LANE_REFUSAL` in `threads/runner.ts`; AGENTS.md).
+(`LANE_REFUSAL` in `threads/runner.ts`; docs/LEARNINGS.md).
 
 **Two helper processes, one binary.** `HandsPool { focus, background }`
 (`packages/hands/src/pool.ts`), same daemon parent so the same TCC identity, both
@@ -3320,7 +3320,7 @@ speaker or the hands, and the session slept 60.3 s after the last addressed turn
 pre-sleep clause at 55.3 s, while the room talk went on (66 s billed). On the wire GPT-Live-1 still
 said "on it." and "night." to the room and delegated one room line; the gate kept the words off the
 speaker and closed the delegation 1.2 s later. The tests are `voice-attention.test.ts`,
-`room-talk-gate.test.ts` and `room-talk-gate-review.test.ts`. AGENTS.md carries the details a
+`room-talk-gate.test.ts` and `room-talk-gate-review.test.ts`. `docs/LEARNINGS.md` carries the details a
 builder needs.
 
 Closed on 2026-10-06 (C1): a confirmation's yes said after the exchange needs the name or the

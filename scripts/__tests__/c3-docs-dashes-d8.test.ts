@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
  * D8 is decided (2026-10-06, under the launch's standing approval): Go / Pause stays ⌥⇧Space.
  * On the US layout that combo types U+00A0, a no-break space, so it never reaches a field while
  * Jarhead runs; ⌥Space still types one. It is the one entry in `HotkeyCheckMain.swift`'s
- * `typesAllowed`. README.md, AGENTS.md, apps/mac/README.md and the check itself say so.
+ * `typesAllowed`. README.md, docs/LEARNINGS.md, apps/mac/README.md and the check itself say so.
  */
 
 /** The em dash, spelled out so this file's own code never carries one outside a quote. */
@@ -168,13 +168,14 @@ test("D8: Go / Pause stays ⌥⇧Space, the one hotkey whose combo types a chara
   );
   assert.doesNotMatch(hotkeys, /stays go \/ pause|takes the no-break space/, "the README states the hotkey, not its history, and never says the no-break space is gone");
 
-  const agents = read("AGENTS.md");
-  const bullet = agents.slice(agents.indexOf("- **The letter hotkeys are"), agents.indexOf("\n- **Version skew"));
+  const learnings = read("docs/LEARNINGS.md");
+  const bullet = learnings.slice(learnings.indexOf("- **The letter hotkeys are"), learnings.indexOf("\n- **Version skew"));
   assert.match(
     bullet,
     /Go \/ Pause stays ⌥⇧Space \(D8, decided 2026-10-06 under the\s+launch's standing approval\)\. On the US layout it types U\+00A0, so that combo never\s+reaches a field while Jarhead runs \(⌥Space still types one\)\. It is the one entry in\s+`HotkeyCheckMain\.swift`'s `typesAllowed`\./,
   );
-  assert.doesNotMatch(agents, /D8, open|takes the no-break space/);
+  assert.doesNotMatch(learnings, /D8, open|takes the no-break space/);
+  assert.doesNotMatch(read("AGENTS.md"), /D8, open|takes the no-break space/);
 
   const mac = read("apps/mac/README.md");
   assert.match(

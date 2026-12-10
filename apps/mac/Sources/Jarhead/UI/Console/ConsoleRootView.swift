@@ -157,7 +157,7 @@ struct ConsoleRootView: View {
                 // under the curtain at progress 0), and the curtain — a clear placeholder keyed
                 // to the pane — is re-inserted by the key change, arriving as a full sheet of
                 // ground-coloured cells that goes rank by rank (Motion.curtain). Nothing is
-                // masked: a mask on a pane of text cost 0.3–0.5 s a frame (AGENTS.md).
+                // masked: a mask on a pane of text cost 0.3–0.5 s a frame (docs/LEARNINGS.md).
                 ZStack {
                     centrePane(openAgent: openAgent, openChain: openChain, openThread: openThread, snap: snap, threads: threads)
                     Color.clear
